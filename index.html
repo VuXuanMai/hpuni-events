@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sự kiện ĐH Hải Phòng</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ==================== MÀN HÌNH ĐĂNG NHẬP & ĐĂNG KÝ ==================== -->
+  <section id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-emblem" aria-hidden="true">
+        <div class="emblem-ring">
+          <img src="logo.jpg" alt="Logo Trường Đại học Hải Phòng" />
+        </div>
+      </div>
+
+      <div class="login-brand">
+        <h1>ĐẠI HỌC HẢI PHÒNG</h1>
+        <p>Hệ thống Quản lý Sự kiện Sinh viên (HPUni Events)</p>
+      </div>
+
+      <!-- FORM ĐĂNG NHẬP -->
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-role-select">VAI TRÒ TRUY CẬP</label>
+          <select id="login-role-select" class="login-select">
+            <option value="student">Sinh viên (Đăng ký &amp; Vé QR)</option>
+            <option value="organizer">Ban tổ chức (Quản lý sự kiện &amp; Điểm danh)</option>
+            <option value="admin">Admin (Quản trị hệ thống)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="login-account" id="login-account-label">EMAIL ĐỊNH DANH / MÃ SINH VIÊN</label>
+          <input
+            type="text"
+            id="login-account"
+            placeholder="Nhập email hoặc mã sinh viên..."
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">MẬT KHẨU</label>
+          <input
+            type="password"
+            id="login-password"
+            placeholder="Nhập mật khẩu..."
+            required
+          />
+        </div>
+
+        <div class="captcha-box">
+          <label class="captcha-check">
+            <input type="checkbox" id="login-captcha-check" />
+            <span>Tôi không phải là người máy</span>
+          </label>
+          <span class="captcha-shield" title="Xác thực bảo mật">✓</span>
+        </div>
+
+        <button type="submit" class="btn-primary-login btn-full">Đăng Nhập Hệ Thống</button>
+
+        <div class="login-footer-links">
+          <button type="button" class="link-btn" id="forgot-password-btn">Quên mật khẩu?</button>
+          <span class="auth-divider">·</span>
+          <button type="button" class="link-btn" id="switch-to-register-btn">Đăng ký tài khoản</button>
+        </div>
+      </form>
+
+      <!-- FORM ĐĂNG KÝ TÀI KHOẢN -->
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label for="reg-role-select">ĐĂNG KÝ VAI TRÒ</label>
+          <select id="reg-role-select" class="login-select">
+            <option value="student">Sinh viên</option>
+            <option value="organizer">Ban tổ chức / Đơn vị</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-fullname">HỌ VÀ TÊN</label>
+          <input
+            type="text"
+            id="reg-fullname"
+            placeholder="VD: Nguyễn Văn An..."
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-account" id="reg-account-label">MÃ SINH VIÊN / EMAIL</label>
+          <input
+            type="text"
+            id="reg-account"
+            placeholder="VD: 233148201099 hoặc sv@hpu.edu.vn"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-department">KHOA / ĐƠN VỊ</label>
+          <input
+            type="text"
+            id="reg-department"
+            placeholder="VD: Công nghệ thông tin"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-class">LỚP</label>
+          <input
+            type="text"
+            id="reg-class"
+            placeholder="VD: CN2301 / K24CNTT"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">MẬT KHẨU</label>
+          <input
+            type="password"
+            id="reg-password"
+            placeholder="Tạo mật khẩu..."
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-primary-login btn-full">Tạo Tài Khoản</button>
+
+        <div class="login-footer-links">
+          <button type="button" class="link-btn" id="switch-to-login-btn">Đã có tài khoản? Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== ỨNG DỤNG CHÍNH (THEO VAI TRÒ ĐÃ CHỌN) ==================== -->
+  <div id="app-screen" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">HPU</div>
+        <span class="brand-name">Sự kiện ĐH Hải Phòng</span>
+        <span class="active-role-tag" id="active-role-badge">Sinh viên</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="user-pill" id="current-user-display">233148201036</span>
+        <button type="button" class="btn-ghost" id="reset-demo-btn">Đặt lại mẫu</button>
+        <button type="button" class="btn-logout" id="logout-btn">Đăng xuất</button>
+      </div>
+    </header>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <main class="container">
+
+      <!-- 1. DASHBOARD SINH VIÊN -->
+      <section id="dashboard-student" class="role-dashboard hidden">
+        <div class="page-head-row">
+          <div class="page-head">
+            <h1>Dashboard Sinh viên</h1>
+            <p>Khám phá sự kiện sắp diễn ra, đăng ký tham gia và quản lý vé QR cá nhân.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid-3">
+          <div class="card kpi-card">
+            <div class="kpi-number" id="stu-kpi-events">0</div>
+            <div class="kpi-label">Sự kiện đang mở</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-number" id="stu-kpi-tickets">0</div>
+            <div class="kpi-label">Vé đã đăng ký</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-number" id="stu-kpi-waitlist">0</div>
+            <div class="kpi-label">Đang ở danh sách chờ</div>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Tìm sự kiện theo tên, địa điểm hoặc loại..."
+            aria-label="Tìm sự kiện"
+          />
+        </div>
+
+        <div class="toolbar-filters">
+          <div class="filter-pills" id="category-pills"></div>
+          <select id="student-status-filter" class="mini-select" aria-label="Lọc trạng thái sự kiện">
+            <option value="ALL">Mọi trạng thái</option>
+            <option value="AVAILABLE">Còn chỗ</option>
+            <option value="JOINED">Đã đăng ký</option>
+            <option value="WAITLIST">Danh sách chờ</option>
+          </select>
+        </div>
+
+        <div class="events-grid" id="student-events-grid"></div>
+
+        <div class="card my-tickets-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Vé của tôi &amp; Danh sách chờ</h2>
+              <p class="card-sub">Mở vé QR để check-in hoặc mô phỏng quét mã QR tại cổng sự kiện.</p>
+            </div>
+            <button type="button" class="btn-navy" id="open-scanner-btn">Quét QR Check-in</button>
+          </div>
+          <div id="my-tickets-list" class="tickets-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. DASHBOARD BAN TỔ CHỨC -->
+      <section id="dashboard-organizer" class="role-dashboard hidden">
+        <div class="page-head-row">
+          <div class="page-head">
+            <h1>Dashboard Ban tổ chức</h1>
+            <p>Tạo sự kiện mới, gửi duyệt, theo dõi đăng ký và điểm danh sinh viên.</p>
+          </div>
+          <button type="button" class="btn-outline" id="export-org-csv-btn">Xuất CSV sự kiện</button>
+        </div>
+
+        <div class="kpi-grid-3">
+          <div class="card kpi-card">
+            <div class="kpi-number" id="org-kpi-total">0</div>
+            <div class="kpi-label">Sự kiện của đơn vị</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-number" id="org-kpi-pending">0</div>
+            <div class="kpi-label">Chờ phê duyệt</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-number" id="org-kpi-reg">0</div>
+            <div class="kpi-label">Tổng lượt đăng ký</div>
+          </div>
+        </div>
+
+        <div class="card create-card">
+          <h2 id="org-form-title">Tạo sự kiện mới</h2>
+          <form id="create-event-form" class="create-form">
+            <input type="hidden" id="ev-edit-id" />
+
+            <div class="field-group field-name">
+              <label for="ev-name">Tên sự kiện</label>
+              <input type="text" id="ev-name" placeholder="Nhập tên sự kiện..." required />
+            </div>
+
+            <div class="field-group">
+              <label for="ev-category">Loại</label>
+              <select id="ev-category"></select>
+            </div>
+
+            <div class="field-group">
+              <label for="ev-date">Ngày diễn ra</label>
+              <input type="date" id="ev-date" required />
+            </div>
+
+            <div class="field-group">
+              <label for="ev-location">Địa điểm</label>
+              <select id="ev-location"></select>
+            </div>
+
+            <div class="field-group field-capacity">
+              <label for="ev-capacity">Số chỗ</label>
+              <input type="number" id="ev-capacity" value="100" min="1" required />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-yellow" id="org-submit-btn">Gửi duyệt</button>
+              <button type="button" class="btn-outline hidden" id="org-cancel-edit-btn">Hủy sửa</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Sự kiện đã tạo</h2>
+          <div class="table-scroll">
+            <table class="org-table">
+              <thead>
+                <tr>
+                  <th>Sự kiện</th>
+                  <th>Ngày</th>
+                  <th>Địa điểm</th>
+                  <th>Đăng ký</th>
+                  <th>Check-in</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="organizer-events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card hidden" id="attendees-panel">
+          <div class="card-header-flex">
+            <div>
+              <h2 id="attendees-panel-title">Danh sách sinh viên đã đăng ký theo sự kiện</h2>
+              <p class="card-sub" id="attendees-panel-meta"></p>
+            </div>
+            <div class="row-actions">
+              <select id="attendee-event-select" class="mini-select" aria-label="Chọn sự kiện"></select>
+              <button type="button" class="btn-outline" id="close-attendees-btn">Đóng</button>
+            </div>
+          </div>
+
+          <div class="attendees-toolbar">
+            <input
+              type="text"
+              id="attendee-search-input"
+              class="search-input attendee-search"
+              placeholder="Tìm theo MSV, họ tên, lớp hoặc mã vé..."
+            />
+            <select id="attendee-filter-select" class="mini-select">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="CHECKED_IN">Đã check-in</option>
+              <option value="NOT_CHECKED_IN">Chưa check-in</option>
+            </select>
+            <form id="quick-add-attendee-form" class="inline-form no-margin">
+              <input type="text" id="quick-msv-input" placeholder="MSV (VD: 233148201042)" required />
+              <input type="text" id="quick-name-input" placeholder="Họ tên sinh viên" required />
+              <input type="text" id="quick-class-input" placeholder="Lớp (VD: CN2301)" required />
+              <button type="submit" class="btn-navy btn-sm">+ Thêm SV</button>
+            </form>
+          </div>
+
+          <div class="table-scroll">
+            <table class="org-table">
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Mã SV</th>
+                  <th>Họ và tên</th>
+                  <th>Lớp</th>
+                  <th>Mã vé</th>
+                  <th>Điểm danh</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="attendees-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. DASHBOARD QUẢN TRỊ -->
+      <section id="dashboard-admin" class="role-dashboard hidden">
+        <div class="page-head-row">
+          <div class="page-head">
+            <h1>Dashboard Quản trị</h1>
+            <p>Duyệt sự kiện, quản lý danh mục và theo dõi hoạt động toàn trường.</p>
+          </div>
+          <button type="button" class="btn-outline" id="export-admin-csv-btn">Xuất báo cáo CSV</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-number" id="kpi-approved">5</div>
+            <div class="kpi-label">Sự kiện đã duyệt</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-number" id="kpi-pending">1</div>
+            <div class="kpi-label">Đang chờ duyệt</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-number" id="kpi-registered">893</div>
+            <div class="kpi-label">Lượt đăng ký</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-number" id="kpi-checkin-rate">0%</div>
+            <div class="kpi-label">Tỷ lệ check-in</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Chờ duyệt</h2>
+          <div id="pending-events-list" class="pending-list"></div>
+        </div>
+
+        <div class="admin-two-col">
+          <div class="card">
+            <h2>Lượt đăng ký theo loại sự kiện</h2>
+            <div id="category-stats-list" class="category-stats"></div>
+          </div>
+
+          <div class="card">
+            <h2>Quản lý loại &amp; địa điểm</h2>
+            <form id="add-category-form" class="inline-form">
+              <input type="text" id="new-category-input" placeholder="Thêm loại sự kiện mới..." required />
+              <button type="submit" class="btn-navy">Thêm loại</button>
+            </form>
+            <div class="tag-cloud" id="category-tags-list"></div>
+
+            <form id="add-location-form" class="inline-form top-gap">
+              <input type="text" id="new-location-input" placeholder="Thêm hội trường / địa điểm..." required />
+              <button type="submit" class="btn-outline">Thêm địa điểm</button>
+            </form>
+            <div class="tag-cloud" id="location-tags-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Nhật ký hoạt động hệ thống</h2>
+          <div id="audit-log-list" class="audit-list"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL VÉ QR -->
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="close-qr-modal" aria-label="Đóng">×</button>
+      <span class="modal-tag" id="qr-status-badge">Đã xác nhận đăng ký</span>
+      <h3 id="qr-event-title">Tên sự kiện</h3>
+      <p class="modal-meta" id="qr-event-meta"></p>
+
+      <div class="qr-box">
+        <canvas id="qr-canvas" width="164" height="164"></canvas>
+        <div class="qr-code-text" id="qr-ticket-code">HPU-TICKET</div>
+        <div class="qr-checkin-state" id="qr-checkin-state">Trạng thái: Chưa check-in</div>
+      </div>
+
+      <button type="button" class="btn-navy btn-full" id="confirm-qr-btn">Xong</button>
+    </div>
+  </div>
+
+  <!-- MODAL QUÉT QR CHECK-IN -->
+  <div id="scanner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="close-scanner-modal" aria-label="Đóng">×</button>
+      <span class="modal-tag">Check-in sự kiện</span>
+      <h3>Quét / Nhập mã vé QR</h3>
+      <p class="modal-meta">Chọn vé của bạn hoặc nhập mã vé để điểm danh.</p>
+
+      <div class="field-group scanner-field">
+        <label for="scanner-code-input">Mã vé QR</label>
+        <input type="text" id="scanner-code-input" placeholder="Nhập mã vé..." />
+      </div>
+
+      <div id="scanner-quick-tickets" class="quick-tickets"></div>
+
+      <button type="button" class="btn-navy btn-full" id="submit-checkin-btn">Xác nhận check-in</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
