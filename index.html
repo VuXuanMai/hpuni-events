@@ -424,11 +424,10 @@
       <p class="modal-meta" id="qr-event-meta"></p>
 
       <div class="qr-box">
-        <canvas id="qr-canvas" width="164" height="164"></canvas>
+        <div id="qr-code-container" style="display:flex;justify-content:center;padding:8px;background:#fff;border-radius:10px;"></div>
         <div class="qr-code-text" id="qr-ticket-code">HPU-TICKET</div>
         <div class="qr-checkin-state" id="qr-checkin-state">Trạng thái: Chưa check-in</div>
       </div>
-
       <button type="button" class="btn-navy btn-full" id="confirm-qr-btn">Xong</button>
     </div>
   </div>
@@ -451,7 +450,9 @@
       <button type="button" class="btn-navy btn-full" id="submit-checkin-btn">Xác nhận check-in</button>
     </div>
   </div>
-
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="script.js"></script>
+
 </body>
 </html>

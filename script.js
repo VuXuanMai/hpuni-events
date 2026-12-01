@@ -792,48 +792,24 @@ document.getElementById("qr-modal")?.addEventListener("click", (e) => {
   if (e.target.id === "qr-modal") closeQrModal();
 });
 
+let qrCodeInstance = null;
+
 function drawPseudoQr(seedText) {
-  const canvas = document.getElementById("qr-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const size = 21;
-  const cell = Math.floor(canvas.width / size);
-  const offset = Math.floor((canvas.width - size * cell) / 2);
+  const container = document.getElementById("qr-code-container");
+  if (!container) return;
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  let hash = 2166136261;
-  for (let i = 0; i < seedText.length; i++) {
-    hash ^= seedText.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-
-  const isFinder = (r, c) =>
-    (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-
-  ctx.fillStyle = "#072c44";
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      let dark = false;
-      if (isFinder(r, c)) {
-        const lr = r < 7 ? r : r - (size - 7);
-        const lc = c < 7 ? c : c - (size - 7);
-        dark =
-          lr === 0 ||
-          lr === 6 ||
-          lc === 0 ||
-          lc === 6 ||
-          (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-      } else {
-        const bit = ((hash >>> ((r * size + c) % 31)) ^ (r * 13 + c * 7)) & 1;
-        dark = bit === 1;
-      }
-      if (dark) {
-        ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-      }
-    }
+  container.innerHTML = "";
+  if (typeof QRCode !== "undefined") {
+    qrCodeInstance = new QRCode(container, {
+      text: String(seedText),
+      width: 164,
+      height: 164,
+      colorDark: "#072c44",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } else {
+    container.innerHTML = `<div style="padding:12px;font-weight:700;color:#072c44;">${escapeHtml(seedText)}</div>`;
   }
 }
 
