@@ -1,4 +1,5 @@
 const STORAGE_KEY = "hpu_events_role_dashboards";
+const SYNC_API_URL = "DÁN_LINK_WEB_APP_CỦA_BẠN_VÀO_ĐÂY";
 
 const DEFAULT_USERS = [
   {
@@ -187,6 +188,79 @@ function loadState() {
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch {}
+}
+
+function hasSyncUrl() {
+  return Boolean(SYNC_API_URL && !SYNC_API_URL.includes("DÁN_LINK_WEB_APP"));
+}
+
+async function pushAttendanceToCloud(reg, statusText) {
+  if (!hasSyncUrl() || !reg) return;
+  try {
+    await fetch(SYNC_API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        ticketCode: reg.ticketCode,
+        eventId: reg.eventId,
+        studentCode: reg.studentCode,
+        checkInAt: reg.checkInAt || "",
+        checkOutAt: reg.checkOutAt || "",
+        status: statusText || ""
+      })
+    });
+  } catch {}
+}
+
+async function pullAttendanceFromCloud() {
+  if (!hasSyncUrl()) return;
+  try {
+    const res = await fetch(SYNC_API_URL, { cache: "no-store" });
+    const json = await res.json();
+    if (!json.ok || !Array.isArray(json.data)) return;
+
+    let changed = false;
+    json.data.forEach((remote) => {
+      const reg = appState.registrations.find(
+        (r) => r.ticketCode.toLowerCase() === String(remote.ticketCode || "").trim().toLowerCase()
+      );
+      if (!reg) return;
+
+      const nextIn = String(remote.checkInAt || "").trim();
+      const nextOut = String(remote.checkOutAt || "").trim();
+      const nextChecked = Boolean(nextIn || nextOut);
+
+      if (
+        reg.checkInAt !== nextIn ||
+        reg.checkOutAt !== nextOut ||
+        Boolean(reg.checkedIn) !== nextChecked
+      ) {
+        reg.checkInAt = nextIn;
+        reg.checkOutAt = nextOut;
+        reg.checkedIn = nextChecked;
+        changed = true;
+
+        const ev = appState.events.find((e) => e.id === reg.eventId);
+        if (ev) {
+          ev.attendees = ev.attendees || [];
+          const att = ev.attendees.find((a) => a.ticketCode.toLowerCase() === reg.ticketCode.toLowerCase());
+          if (att) {
+            att.checkInAt = nextIn;
+            att.checkOutAt = nextOut;
+            att.checkedIn = nextChecked;
+          }
+          syncEventCheckinCount(ev);
+        }
+      }
+    });
+
+    if (changed) {
+      saveState();
+      renderAll();
+      if (selectedOrganizerEventId) openAttendeesPanel(selectedOrganizerEventId);
+    }
   } catch {}
 }
 
@@ -760,7 +834,13 @@ function processAttendance(rawCode, forcedMode = null) {
     return;
   }
 
-  const reg = appState.registrations.find((r) => r.ticketCode.toLowerCase() === code.toLowerCase());
+  const reg = appState.registrations.find(
+    (r) =>
+      r.ticketCode.toLowerCase() === code.toLowerCase() ||
+      r.ticketCode.toLowerCase().endsWith(`-${code.toLowerCase()}`) ||
+      code.toLowerCase().endsWith(`-${r.ticketCode.split("-").pop().toLowerCase()}`)
+  );
+
   if (!reg) {
     showToast("Không tìm thấy mã vé này trong hệ thống.");
     return;
@@ -801,7 +881,7 @@ function processAttendance(rawCode, forcedMode = null) {
 
   if (ev) {
     ev.attendees = ev.attendees || [];
-    let att = ev.attendees.find((a) => a.ticketCode === reg.ticketCode);
+    let att = ev.attendees.find((a) => a.ticketCode.toLowerCase() === reg.ticketCode.toLowerCase());
     if (!att) {
       att = {
         studentCode: reg.studentCode,
@@ -830,6 +910,7 @@ function processAttendance(rawCode, forcedMode = null) {
   }
 
   saveState();
+  pushAttendanceToCloud(reg, getAttendanceStatusInfo(reg).text);
   stopQrCamera();
   document.getElementById("scanner-modal")?.classList.add("hidden");
   renderAll();
@@ -1337,3 +1418,5 @@ function renderAll() {
 }
 
 updateAuthScreen();
+pullAttendanceFromCloud();
+setInterval(pullAttendanceFromCloud, 5000);
