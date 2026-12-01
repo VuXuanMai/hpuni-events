@@ -139,7 +139,7 @@
     </div>
   </section>
 
-  <!-- ==================== ỨNG DỤNG CHÍNH (THEO VAI TRÒ ĐÃ CHỌN) ==================== -->
+  <!-- ==================== ỨNG DỤNG CHÍNH ==================== -->
   <div id="app-screen" class="app-shell hidden">
     <header class="topbar">
       <div class="brand">
@@ -164,7 +164,7 @@
         <div class="page-head-row">
           <div class="page-head">
             <h1>Dashboard Sinh viên</h1>
-            <p>Khám phá sự kiện sắp diễn ra, đăng ký tham gia và quản lý vé QR cá nhân.</p>
+            <p>Khám phá sự kiện sắp diễn ra, đăng ký tham gia và mở mã QR riêng từng sự kiện để điểm danh.</p>
           </div>
         </div>
 
@@ -175,7 +175,7 @@
           </div>
           <div class="card kpi-card">
             <div class="kpi-number" id="stu-kpi-tickets">0</div>
-            <div class="kpi-label">Vé đã đăng ký</div>
+            <div class="kpi-label">Vé QR đã nhận</div>
           </div>
           <div class="card kpi-card">
             <div class="kpi-number" id="stu-kpi-waitlist">0</div>
@@ -208,10 +208,9 @@
         <div class="card my-tickets-card">
           <div class="card-header-flex">
             <div>
-              <h2>Vé của tôi &amp; Danh sách chờ</h2>
-              <p class="card-sub">Mở vé QR để check-in hoặc mô phỏng quét mã QR tại cổng sự kiện.</p>
+              <h2>Vé QR của tôi theo sự kiện</h2>
+              <p class="card-sub">Mỗi sự kiện có 1 mã QR riêng — mở vé và đưa cho Ban tổ chức quét khi tham gia / hoàn thành sự kiện.</p>
             </div>
-            <button type="button" class="btn-navy" id="open-scanner-btn">Quét QR Check-in</button>
           </div>
           <div id="my-tickets-list" class="tickets-list"></div>
         </div>
@@ -222,9 +221,12 @@
         <div class="page-head-row">
           <div class="page-head">
             <h1>Dashboard Ban tổ chức</h1>
-            <p>Tạo sự kiện mới, gửi duyệt, theo dõi đăng ký và điểm danh sinh viên.</p>
+            <p>Tạo sự kiện mới, gửi duyệt, theo dõi đăng ký và quét mã QR riêng của từng sinh viên khi hoàn thành.</p>
           </div>
-          <button type="button" class="btn-outline" id="export-org-csv-btn">Xuất CSV sự kiện</button>
+          <div class="row-actions">
+            <button type="button" class="btn-navy" id="open-org-scanner-btn">Quét QR Điểm danh</button>
+            <button type="button" class="btn-outline" id="export-org-csv-btn">Xuất CSV sự kiện</button>
+          </div>
         </div>
 
         <div class="kpi-grid-3">
@@ -289,7 +291,7 @@
                   <th>Ngày</th>
                   <th>Địa điểm</th>
                   <th>Đăng ký</th>
-                  <th>Check-in</th>
+                  <th>Điểm danh</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
@@ -306,6 +308,7 @@
               <p class="card-sub" id="attendees-panel-meta"></p>
             </div>
             <div class="row-actions">
+              <button type="button" class="btn-navy btn-sm" id="scan-current-event-btn">Quét QR sự kiện này</button>
               <select id="attendee-event-select" class="mini-select" aria-label="Chọn sự kiện"></select>
               <button type="button" class="btn-outline" id="close-attendees-btn">Đóng</button>
             </div>
@@ -320,8 +323,8 @@
             />
             <select id="attendee-filter-select" class="mini-select">
               <option value="ALL">Tất cả trạng thái</option>
-              <option value="CHECKED_IN">Đã check-in</option>
-              <option value="NOT_CHECKED_IN">Chưa check-in</option>
+              <option value="CHECKED_IN">Đã điểm danh / Hoàn thành</option>
+              <option value="NOT_CHECKED_IN">Chưa điểm danh</option>
             </select>
             <form id="quick-add-attendee-form" class="inline-form no-margin">
               <input type="text" id="quick-msv-input" placeholder="MSV (VD: 233148201042)" required />
@@ -339,8 +342,9 @@
                   <th>Mã SV</th>
                   <th>Họ và tên</th>
                   <th>Lớp</th>
-                  <th>Mã vé</th>
-                  <th>Điểm danh</th>
+                  <th>Mã vé riêng</th>
+                  <th>Giờ vào / Hoàn thành</th>
+                  <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
@@ -362,20 +366,20 @@
 
         <div class="kpi-grid">
           <div class="card kpi-card">
-            <div class="kpi-number" id="kpi-approved">5</div>
+            <div class="kpi-number" id="kpi-approved">0</div>
             <div class="kpi-label">Sự kiện đã duyệt</div>
           </div>
           <div class="card kpi-card">
-            <div class="kpi-number" id="kpi-pending">1</div>
+            <div class="kpi-number" id="kpi-pending">0</div>
             <div class="kpi-label">Đang chờ duyệt</div>
           </div>
           <div class="card kpi-card">
-            <div class="kpi-number" id="kpi-registered">893</div>
+            <div class="kpi-number" id="kpi-registered">0</div>
             <div class="kpi-label">Lượt đăng ký</div>
           </div>
           <div class="card kpi-card">
             <div class="kpi-number" id="kpi-checkin-rate">0%</div>
-            <div class="kpi-label">Tỷ lệ check-in</div>
+            <div class="kpi-label">Tỷ lệ điểm danh</div>
           </div>
         </div>
 
@@ -415,44 +419,62 @@
     </main>
   </div>
 
-  <!-- MODAL VÉ QR -->
+  <!-- MODAL VÉ QR CÁ NHÂN THEO SỰ KIỆN -->
   <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <button type="button" class="modal-close" id="close-qr-modal" aria-label="Đóng">×</button>
-      <span class="modal-tag" id="qr-status-badge">Đã xác nhận đăng ký</span>
+      <span class="modal-tag" id="qr-status-badge">Vé QR cá nhân</span>
       <h3 id="qr-event-title">Tên sự kiện</h3>
       <p class="modal-meta" id="qr-event-meta"></p>
+      <p class="modal-meta" id="qr-student-info"></p>
 
       <div class="qr-box">
-        <div id="qr-code-container" style="display:flex;justify-content:center;padding:8px;background:#fff;border-radius:10px;"></div>
+        <div id="qr-code-container" class="qr-code-holder"></div>
         <div class="qr-code-text" id="qr-ticket-code">HPU-TICKET</div>
-        <div class="qr-checkin-state" id="qr-checkin-state">Trạng thái: Chưa check-in</div>
+        <div class="qr-checkin-state" id="qr-checkin-state">Trạng thái: Chưa điểm danh</div>
       </div>
+
       <button type="button" class="btn-navy btn-full" id="confirm-qr-btn">Xong</button>
     </div>
   </div>
 
-  <!-- MODAL QUÉT QR CHECK-IN -->
+  <!-- MODAL QUÉT QR ĐIỂM DANH -->
   <div id="scanner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <button type="button" class="modal-close" id="close-scanner-modal" aria-label="Đóng">×</button>
-      <span class="modal-tag">Check-in sự kiện</span>
-      <h3>Quét / Nhập mã vé QR</h3>
-      <p class="modal-meta">Chọn vé của bạn hoặc nhập mã vé để điểm danh.</p>
+      <span class="modal-tag">Ban tổ chức · Quét mã QR sinh viên</span>
+      <h3>Quét mã QR điểm danh</h3>
+      <p class="modal-meta" id="scanner-context-meta">Đưa camera vào mã QR riêng trên vé của sinh viên sau khi tham gia / hoàn thành sự kiện.</p>
 
       <div class="field-group scanner-field">
-        <label for="scanner-code-input">Mã vé QR</label>
-        <input type="text" id="scanner-code-input" placeholder="Nhập mã vé..." />
+        <label for="scan-mode-select">Chế độ ghi nhận</label>
+        <select id="scan-mode-select" class="login-select">
+          <option value="AUTO">Tự động (Lần 1: Vào · Lần 2: Hoàn thành / Ra)</option>
+          <option value="IN">Điểm danh VÀO (Check-in)</option>
+          <option value="OUT">Điểm danh HOÀN THÀNH / RA (Check-out)</option>
+        </select>
+      </div>
+
+      <div id="qr-camera-reader" class="qr-camera-box"></div>
+      <div class="row-actions camera-controls">
+        <button type="button" class="btn-outline btn-sm" id="toggle-camera-btn">Bật / Tắt Camera</button>
+      </div>
+
+      <div id="scanner-last-result" class="ticket-sub"></div>
+
+      <div class="field-group scanner-field">
+        <label for="scanner-code-input">Mã vé QR riêng của sinh viên</label>
+        <input type="text" id="scanner-code-input" placeholder="Nhập hoặc quét mã vé..." />
       </div>
 
       <div id="scanner-quick-tickets" class="quick-tickets"></div>
 
-      <button type="button" class="btn-navy btn-full" id="submit-checkin-btn">Xác nhận check-in</button>
+      <button type="button" class="btn-navy btn-full" id="submit-checkin-btn">Xác nhận điểm danh</button>
     </div>
   </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="script.js"></script>
-
 </body>
 </html>

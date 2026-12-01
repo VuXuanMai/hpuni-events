@@ -1,178 +1,42 @@
-const STORAGE_KEY = "hpu_events_role_dashboards_v1";
+const STORAGE_KEY = "hpu_events_role_dashboards";
 
 const DEFAULT_USERS = [
   {
     name: "Vũ Xuân Mai",
     account: "233148201036",
-    pass: "123456",
+    email: "xuanmaivu1311@gmail.com",
     role: "student",
     department: "Công nghệ thông tin",
-    studentClass: "CN2301"
+    className: "CN2301",
+    password: "123"
   },
   {
-    name: "Ban Tổ Chức HPU",
+    name: "Ban Chấp Hành Đoàn Trường",
     account: "btc.doanthanhnien@hpu.edu.vn",
-    pass: "123456",
     role: "organizer",
-    department: "Đoàn Thanh niên / Hội Sinh viên",
-    studentClass: "-"
+    department: "Đoàn Thanh niên",
+    className: "",
+    password: "123"
   },
   {
-    name: "Quản Trị Hệ Thống",
+    name: "Quản trị viên HPUni",
     account: "admin@hpu.edu.vn",
-    pass: "Admin@123",
     role: "admin",
-    department: "Phòng Công tác Sinh viên / CNTT",
-    studentClass: "-"
+    department: "Phòng Công tác sinh viên",
+    className: "",
+    password: "123"
   }
 ];
 
-const ROLE_LABELS = {
-  student: "Sinh viên",
-  organizer: "Ban tổ chức",
-  admin: "Quản trị"
-};
-
-const ROLE_DEFAULT_ACCOUNTS = {
-  student: "233148201036",
-  organizer: "btc.doanthanhnien@hpu.edu.vn",
-  admin: "admin@hpu.edu.vn"
-};
-
-function buildTicketCode(ev) {
-  return `HPU-EV${String(ev.id).padStart(3, "0")}-${ev.dateShort.replace("/", "")}`;
-}
-
-function seedInitialRegistrations(events) {
-  const sampleStudents = [
-    { code: "233148201036", name: "Vũ Xuân Mai" },
-    { code: "233148201037", name: "Ngô Phương Nam" },
-    { code: "233148201038", name: "Vũ Thị Ngọc Diện" },
-    { code: "233148201039", name: "Phạm Văn Lộc" },
-    { code: "233148201040", name: "Vũ Văn Thực" },
-    { code: "233148201041", name: "Nguyễn Minh Anh" }
-  ];
-
-  const list = [];
-  events
-    .filter((e) => e.status === "Đã duyệt")
-    .forEach((ev, eIdx) => {
-      for (let i = 0; i < 3; i++) {
-        const st = sampleStudents[(eIdx + i) % sampleStudents.length];
-        list.push({
-          eventId: ev.id,
-          studentCode: st.code,
-          studentName: st.name,
-          ticketCode: `${buildTicketCode(ev)}-${st.code.slice(-4)}`,
-          checkedIn: i === 0
-        });
-      }
-    });
-  return list;
-}
-
-const DEFAULT_EVENTS = [
-  {
-    id: 1,
-    title: "Hội thảo Chuyển đổi số trong giáo dục",
-    category: "Hội thảo",
-    day: "05",
-    month: "Th12",
-    dateShort: "05/12",
-    isoDate: "2026-12-05",
-    location: "Hội trường A1",
-    registered: 164,
-    capacity: 200,
-    status: "Đã duyệt",
-    registrationOpen: true,
-    rejectReason: ""
-  },
-  {
-    id: 2,
-    title: "Ngày hội việc làm Hải Phòng 2026",
-    category: "Việc làm",
-    day: "12",
-    month: "Th12",
-    dateShort: "12/12",
-    isoDate: "2026-12-12",
-    location: "Sân trường cơ sở chính",
-    registered: 312,
-    capacity: 500,
-    status: "Đã duyệt",
-    registrationOpen: true,
-    rejectReason: ""
-  },
-  {
-    id: 3,
-    title: "Đêm nhạc Giai điệu tuổi trẻ",
-    category: "Văn nghệ",
-    day: "18",
-    month: "Th12",
-    dateShort: "18/12",
-    isoDate: "2026-12-18",
-    location: "Nhà đa năng",
-    registered: 300,
-    capacity: 300,
-    status: "Đã duyệt",
-    registrationOpen: true,
-    rejectReason: ""
-  },
-  {
-    id: 4,
-    title: "Giải bóng đá sinh viên các khoa",
-    category: "Thể thao",
-    day: "20",
-    month: "Th12",
-    dateShort: "20/12",
-    isoDate: "2026-12-20",
-    location: "Sân vận động trường",
-    registered: 96,
-    capacity: 160,
-    status: "Đã duyệt",
-    registrationOpen: true,
-    rejectReason: ""
-  },
-  {
-    id: 5,
-    title: "Workshop Làm CV và phỏng vấn",
-    category: "Việc làm",
-    day: "25",
-    month: "Th12",
-    dateShort: "25/12",
-    isoDate: "2026-12-25",
-    location: "Phòng B2.01",
-    registered: 21,
-    capacity: 60,
-    status: "Đã duyệt",
-    registrationOpen: true,
-    rejectReason: ""
-  },
-  {
-    id: 6,
-    title: "Cuộc thi Lập trình ĐHHP Code Cup",
-    category: "Hội thảo",
-    day: "08",
-    month: "Th01",
-    dateShort: "08/01",
-    isoDate: "2027-01-08",
-    location: "Phòng máy C3",
-    registered: 0,
-    capacity: 80,
-    status: "Chờ duyệt",
-    registrationOpen: true,
-    rejectReason: ""
-  }
-];
-
-function createInitialState() {
-  const events = structuredClone(DEFAULT_EVENTS);
+function createDefaultState() {
   return {
     session: {
       loggedIn: false,
       role: "student",
-      account: "233148201036"
+      account: "233148201036",
+      name: "Vũ Xuân Mai"
     },
-    users: structuredClone(DEFAULT_USERS),
+    users: DEFAULT_USERS.map((u) => ({ ...u })),
     categories: ["Hội thảo", "Việc làm", "Văn nghệ", "Thể thao"],
     locations: [
       "Hội trường A1",
@@ -182,626 +46,616 @@ function createInitialState() {
       "Phòng B2.01",
       "Phòng máy C3"
     ],
-    events,
-    registrations: seedInitialRegistrations(events),
+    events: [
+      {
+        id: 1,
+        title: "Hội thảo Chuyển đổi số trong giáo dục",
+        category: "Hội thảo",
+        date: "2026-12-05",
+        location: "Hội trường A1",
+        capacity: 200,
+        registered: 164,
+        checkedIn: 0,
+        status: "APPROVED",
+        closed: false,
+        attendees: [
+          {
+            studentCode: "233148201036",
+            name: "Vũ Xuân Mai",
+            className: "CN2301",
+            ticketCode: "HPU-EV001-0512-233148201036",
+            checkedIn: false,
+            checkInAt: "",
+            checkOutAt: ""
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "Ngày hội việc làm Hải Phòng 2026",
+        category: "Việc làm",
+        date: "2026-12-12",
+        location: "Sân trường cơ sở chính",
+        capacity: 500,
+        registered: 312,
+        checkedIn: 0,
+        status: "APPROVED",
+        closed: false,
+        attendees: []
+      },
+      {
+        id: 3,
+        title: "Đêm nhạc Giai điệu tuổi trẻ",
+        category: "Văn nghệ",
+        date: "2026-12-18",
+        location: "Nhà đa năng",
+        capacity: 300,
+        registered: 300,
+        checkedIn: 0,
+        status: "APPROVED",
+        closed: false,
+        attendees: []
+      },
+      {
+        id: 4,
+        title: "Giải bóng đá sinh viên các khoa",
+        category: "Thể thao",
+        date: "2026-12-20",
+        location: "Sân vận động trường",
+        capacity: 160,
+        registered: 96,
+        checkedIn: 0,
+        status: "APPROVED",
+        closed: false,
+        attendees: []
+      },
+      {
+        id: 5,
+        title: "Workshop Làm CV và phỏng vấn",
+        category: "Việc làm",
+        date: "2026-12-25",
+        location: "Phòng B2.01",
+        capacity: 60,
+        registered: 21,
+        checkedIn: 0,
+        status: "APPROVED",
+        closed: false,
+        attendees: []
+      },
+      {
+        id: 6,
+        title: "Cuộc thi Lập trình ĐHHP Code Cup",
+        category: "Hội thảo",
+        date: "2027-01-08",
+        location: "Phòng máy C3",
+        capacity: 80,
+        registered: 0,
+        checkedIn: 0,
+        status: "PENDING",
+        closed: false,
+        attendees: []
+      }
+    ],
+    registrations: [
+      {
+        eventId: 1,
+        studentCode: "233148201036",
+        ticketCode: "HPU-EV001-0512-233148201036",
+        checkedIn: false,
+        checkInAt: "",
+        checkOutAt: ""
+      }
+    ],
     waitlists: {},
     logs: [
-      { time: "08:30", text: "Khởi tạo hệ thống Sự kiện ĐH Hải Phòng với 6 sự kiện mẫu." }
+      { time: "08:00", text: "Khởi tạo hệ thống HPUni Events." }
     ]
   };
 }
 
+let appState = loadState();
+let selectedCategory = "ALL";
+let selectedOrganizerEventId = null;
+let activeScannerEventId = null;
+let qrCodeInstance = null;
+let html5QrScanner = null;
+let isCameraRunning = false;
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialState();
+    if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
-    const events = Array.isArray(parsed.events) ? parsed.events : structuredClone(DEFAULT_EVENTS);
-    const registrations =
-      Array.isArray(parsed.registrations) && parsed.registrations.length > 0
-        ? parsed.registrations
-        : seedInitialRegistrations(events);
-
+    const fallback = createDefaultState();
     return {
-      ...createInitialState(),
+      ...fallback,
       ...parsed,
-      users:
-        Array.isArray(parsed.users) && parsed.users.length > 0
-          ? parsed.users
-          : structuredClone(DEFAULT_USERS),
-      session: {
-        loggedIn: Boolean(parsed.session?.loggedIn),
-        role: ["student", "organizer", "admin"].includes(parsed.session?.role)
-          ? parsed.session.role
-          : "student",
-        account: parsed.session?.account || "233148201036"
-      },
-      events,
-      registrations,
+      session: { ...fallback.session, ...(parsed.session || {}) },
+      users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : fallback.users,
+      categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : fallback.categories,
+      locations: Array.isArray(parsed.locations) && parsed.locations.length ? parsed.locations : fallback.locations,
+      events: Array.isArray(parsed.events) ? parsed.events : fallback.events,
+      registrations: Array.isArray(parsed.registrations) ? parsed.registrations : fallback.registrations,
       waitlists: parsed.waitlists && typeof parsed.waitlists === "object" ? parsed.waitlists : {},
-      categories:
-        Array.isArray(parsed.categories) && parsed.categories.length
-          ? parsed.categories
-          : ["Hội thảo", "Việc làm", "Văn nghệ", "Thể thao"],
-      locations:
-        Array.isArray(parsed.locations) && parsed.locations.length
-          ? parsed.locations
-          : [
-              "Hội trường A1",
-              "Sân trường cơ sở chính",
-              "Nhà đa năng",
-              "Sân vận động trường",
-              "Phòng B2.01",
-              "Phòng máy C3"
-            ],
-      logs: Array.isArray(parsed.logs)
-        ? parsed.logs
-        : [{ time: "08:30", text: "Khởi tạo hệ thống Sự kiện ĐH Hải Phòng." }]
+      logs: Array.isArray(parsed.logs) ? parsed.logs : fallback.logs
     };
   } catch {
-    return createInitialState();
+    return createDefaultState();
   }
 }
 
-let appState = loadState();
-let selectedLoginRole = appState.session.role || "student";
-let activeCategory = "Tất cả";
-let searchQuery = "";
-let statusFilter = "ALL";
-let selectedOrganizerEventId = null;
-
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch {}
 }
 
-function addLog(message) {
-  const now = new Date();
-  const time = now.toTimeString().slice(0, 5);
-  appState.logs.unshift({ time, text: message });
-  if (appState.logs.length > 25) appState.logs.length = 25;
+function addLog(text) {
+  const time = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  appState.logs.unshift({ time, text });
+  if (appState.logs.length > 40) appState.logs.pop();
 }
 
 function showToast(message) {
   const container = document.getElementById("toast-container");
   if (!container) return;
   const el = document.createElement("div");
-  el.className = "toast";
+  el.className = "toast-item";
   el.textContent = message;
   container.appendChild(el);
-  setTimeout(() => el.remove(), 2800);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatShortDate(isoDate) {
+  if (!isoDate || !isoDate.includes("-")) return isoDate || "";
+  const [, month, day] = isoDate.split("-");
+  return `${day}/${month}`;
 }
 
 function getCurrentStudentCode() {
-  if (appState.session.role === "student" && appState.session.account) {
-    return appState.session.account.trim();
-  }
-  return "233148201036";
+  return appState.session.account || "233148201036";
 }
 
-// ==================== ĐĂNG NHẬP, ĐĂNG KÝ & CHUYỂN MÀN HÌNH VAI TRÒ ====================
-function setAuthMode(mode) {
-  const loginForm = document.getElementById("login-form");
-  const registerForm = document.getElementById("register-form");
-  const brandSub = document.querySelector(".login-brand p");
-  if (!loginForm || !registerForm) return;
+function getCurrentStudentProfile() {
+  const code = getCurrentStudentCode();
+  const found = appState.users.find(
+    (u) => u.account.toLowerCase() === code.toLowerCase() || (u.email && u.email.toLowerCase() === code.toLowerCase())
+  );
+  return {
+    studentCode: code,
+    name: found?.name || appState.session.name || "Sinh viên HPU",
+    className: found?.className || "CN2301"
+  };
+}
 
-  if (mode === "register") {
-    loginForm.classList.add("hidden");
-    registerForm.classList.remove("hidden");
-    if (brandSub) brandSub.textContent = "Đăng ký tài khoản tham gia Sự kiện ĐH Hải Phòng";
-  } else {
-    registerForm.classList.add("hidden");
-    loginForm.classList.remove("hidden");
-    if (brandSub) brandSub.textContent = "Hệ thống Quản lý Sự kiện Sinh viên (HPU Events)";
+function buildTicketCode(ev, studentCode) {
+  const shortDate = formatShortDate(ev.date).replace("/", "");
+  const cleanCode = String(studentCode).trim().toUpperCase();
+  return `HPU-EV${String(ev.id).padStart(3, "0")}-${shortDate}-${cleanCode}`;
+}
+
+function syncEventCheckinCount(ev) {
+  const attendees = ev.attendees || [];
+  const count = attendees.filter((a) => Boolean(a.checkInAt || a.checkOutAt || a.checkedIn)).length;
+  ev.checkedIn = count;
+}
+
+function getAttendanceStatusInfo(item) {
+  if (item.checkInAt && item.checkOutAt) {
+    return { text: "Hoàn tất (Vào & Ra)", cls: "status-approved" };
   }
+  if (item.checkOutAt) {
+    return { text: "Đã hoàn thành", cls: "status-approved" };
+  }
+  if (item.checkInAt || item.checkedIn) {
+    return { text: "Đã vào (Chờ hoàn thành)", cls: "status-pending" };
+  }
+  return { text: "Chưa điểm danh", cls: "status-rejected" };
+}
+
+/* ==================== ĐĂNG NHẬP / ĐĂNG KÝ ==================== */
+function updateAuthScreen() {
+  const loginScreen = document.getElementById("login-screen");
+  const appScreen = document.getElementById("app-screen");
+
+  if (!appState.session.loggedIn) {
+    loginScreen?.classList.remove("hidden");
+    appScreen?.classList.add("hidden");
+    return;
+  }
+
+  loginScreen?.classList.add("hidden");
+  appScreen?.classList.remove("hidden");
+
+  const roleMap = {
+    student: "Sinh viên",
+    organizer: "Ban tổ chức",
+    admin: "Admin"
+  };
+
+  const roleBadge = document.getElementById("active-role-badge");
+  const userDisplay = document.getElementById("current-user-display");
+  if (roleBadge) roleBadge.textContent = roleMap[appState.session.role] || "Sinh viên";
+  if (userDisplay) userDisplay.textContent = appState.session.account;
+
+  document.querySelectorAll(".role-dashboard").forEach((sec) => sec.classList.add("hidden"));
+  const targetId =
+    appState.session.role === "organizer"
+      ? "dashboard-organizer"
+      : appState.session.role === "admin"
+      ? "dashboard-admin"
+      : "dashboard-student";
+  document.getElementById(targetId)?.classList.remove("hidden");
+
+  renderAll();
 }
 
 document.getElementById("switch-to-register-btn")?.addEventListener("click", () => {
-  setAuthMode("register");
+  document.getElementById("login-form")?.classList.add("hidden");
+  document.getElementById("register-form")?.classList.remove("hidden");
 });
 
 document.getElementById("switch-to-login-btn")?.addEventListener("click", () => {
-  setAuthMode("login");
-});
-
-function applyRolePickUI(role) {
-  selectedLoginRole = role;
-  const roleSelect = document.getElementById("login-role-select");
-  if (roleSelect && roleSelect.value !== role) {
-    roleSelect.value = role;
-  }
-
-  const labelEl = document.getElementById("login-account-label");
-  const accountInput = document.getElementById("login-account");
-  if (role === "student") {
-    if (labelEl) labelEl.textContent = "EMAIL ĐỊNH DANH / MÃ SINH VIÊN";
-    if (accountInput) accountInput.placeholder = "Nhập email hoặc mã sinh viên...";
-  } else if (role === "organizer") {
-    if (labelEl) labelEl.textContent = "EMAIL ĐỊNH DANH BAN TỔ CHỨC";
-    if (accountInput) accountInput.placeholder = "Nhập email Ban tổ chức...";
-  } else {
-    if (labelEl) labelEl.textContent = "EMAIL ĐỊNH DANH QUẢN TRỊ";
-    if (accountInput) accountInput.placeholder = "Nhập email Quản trị...";
-  }
-}
-
-document.getElementById("login-role-select")?.addEventListener("change", (e) => {
-  applyRolePickUI(e.target.value);
+  document.getElementById("register-form")?.classList.add("hidden");
+  document.getElementById("login-form")?.classList.remove("hidden");
 });
 
 document.getElementById("forgot-password-btn")?.addEventListener("click", () => {
-  const sampleInfo = DEFAULT_USERS.map(
-    (u) => `${ROLE_LABELS[u.role]}: ${u.account} / ${u.pass}`
-  ).join(" | ");
-  showToast(`Tài khoản mẫu — ${sampleInfo}`);
+  showToast("Mật khẩu tài khoản mẫu mặc định là: 123");
 });
 
 document.getElementById("register-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  const role = document.getElementById("reg-role-select").value;
-  const fullName = document.getElementById("reg-fullname").value.trim();
-  const account = document.getElementById("reg-account").value.trim();
-  const department = document.getElementById("reg-department").value.trim();
-  const studentClass = document.getElementById("reg-class")?.value.trim() || "-";
-  const password = document.getElementById("reg-password").value;
+  const role = document.getElementById("reg-role-select")?.value || "student";
+  const name = document.getElementById("reg-fullname")?.value.trim() || "";
+  const account = document.getElementById("reg-account")?.value.trim() || "";
+  const department = document.getElementById("reg-department")?.value.trim() || "";
+  const className = document.getElementById("reg-class")?.value.trim() || "";
+  const password = document.getElementById("reg-password")?.value || "";
 
-  if (!fullName || !account || !department || !password) return;
+  if (!name || !account || !password) return;
 
-  if (!Array.isArray(appState.users)) appState.users = [];
-  appState.users.push({
-    role,
-    name: fullName,
-    account,
-    department,
-    studentClass,
-    pass: password
-  });
+  const exists = appState.users.some((u) => u.account.toLowerCase() === account.toLowerCase());
+  if (exists) {
+    showToast("Tài khoản này đã tồn tại.");
+    return;
+  }
 
-  appState.session = {
-    loggedIn: true,
-    role,
-    account,
-    fullName,
-    department,
-    studentClass
-  };
-
-  addLog(
-    `Đăng ký tài khoản mới cho ${fullName} (${account}) - Lớp ${studentClass}, ${department} - vai trò ${ROLE_LABELS[role]}.`
-  );
+  appState.users.push({ name, account, role, department, className, password });
+  addLog(`Đăng ký tài khoản mới: ${account} (${role}).`);
   saveState();
+
   e.target.reset();
-  setAuthMode("login");
-  syncScreenBySession();
-  renderAll();
-  showToast(`Đăng ký thành công! Chào ${fullName} (${studentClass}).`);
+  document.getElementById("register-form")?.classList.add("hidden");
+  document.getElementById("login-form")?.classList.remove("hidden");
+  const loginRole = document.getElementById("login-role-select");
+  const loginAccount = document.getElementById("login-account");
+  if (loginRole) loginRole.value = role;
+  if (loginAccount) loginAccount.value = account;
+  showToast("Tạo tài khoản thành công! Vui lòng đăng nhập.");
 });
 
 document.getElementById("login-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  const role = document.getElementById("login-role-select")?.value || selectedLoginRole;
-  const rawAccount = document.getElementById("login-account")?.value.trim() || "";
-  const rawPassword = document.getElementById("login-password")?.value || "";
+  const role = document.getElementById("login-role-select")?.value || "student";
+  const accountInput = document.getElementById("login-account")?.value.trim() || "";
+  const passwordInput = document.getElementById("login-password")?.value || "";
+  const captchaChecked = Boolean(document.getElementById("login-captcha-check")?.checked);
 
-  const matchedUser = (appState.users || []).find(
-    (u) => u.account.toLowerCase() === rawAccount.toLowerCase()
-  );
+  if (!accountInput || !passwordInput) return;
 
-  if (matchedUser && matchedUser.pass !== rawPassword) {
-    showToast("Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.");
+  if (!captchaChecked) {
+    showToast("Vui lòng tích xác nhận 'Tôi không phải là người máy'.");
     return;
   }
 
-  const finalRole = matchedUser ? matchedUser.role : role;
-  const finalAccount = rawAccount || ROLE_DEFAULT_ACCOUNTS[finalRole];
+  const matchedUser = appState.users.find(
+    (u) =>
+      (u.account.toLowerCase() === accountInput.toLowerCase() ||
+        (u.email && u.email.toLowerCase() === accountInput.toLowerCase())) &&
+      u.password === passwordInput
+  );
 
   appState.session = {
     loggedIn: true,
-    role: finalRole,
-    account: finalAccount,
-    fullName: matchedUser?.name || "",
-    department: matchedUser?.department || "",
-    studentClass: matchedUser?.studentClass || ""
+    role: matchedUser ? matchedUser.role : role,
+    account: matchedUser ? matchedUser.account : accountInput,
+    name: matchedUser ? matchedUser.name : accountInput
   };
-  addLog(`Đăng nhập với vai trò ${ROLE_LABELS[finalRole]} (${finalAccount}).`);
+
+  addLog(`Đăng nhập với vai trò ${appState.session.role} (${appState.session.account}).`);
   saveState();
-  syncScreenBySession();
-  renderAll();
-  showToast(`Chào mừng bạn vào Dashboard ${ROLE_LABELS[finalRole]}!`);
+  updateAuthScreen();
 });
 
-document.getElementById("logout-btn")?.addEventListener("click", () => {
+document.getElementById("logout-btn")?.addEventListener("click", async () => {
+  await stopQrCamera();
   appState.session.loggedIn = false;
   saveState();
-  setAuthMode("login");
-  syncScreenBySession();
+  updateAuthScreen();
 });
 
-document.getElementById("reset-demo-btn")?.addEventListener("click", () => {
-  if (!confirm("Khôi phục lại dữ liệu mẫu ban đầu?")) return;
-  const keepSession = { ...appState.session };
-  appState = createInitialState();
-  appState.session = keepSession;
+document.getElementById("reset-demo-btn")?.addEventListener("click", async () => {
+  await stopQrCamera();
+  const currentSession = { ...appState.session };
+  appState = createDefaultState();
+  appState.session = { ...currentSession, loggedIn: true };
+  selectedCategory = "ALL";
   selectedOrganizerEventId = null;
-  document.getElementById("attendees-panel")?.classList.add("hidden");
-  resetOrganizerForm();
+  activeScannerEventId = null;
   saveState();
   renderAll();
-  showToast("Đã khôi phục dữ liệu mẫu.");
+  showToast("Đã đặt lại dữ liệu mẫu.");
 });
 
-function syncScreenBySession() {
-  const loginScreen = document.getElementById("login-screen");
-  const appScreen = document.getElementById("app-screen");
-  if (!loginScreen || !appScreen) return;
-
-  if (!appState.session.loggedIn) {
-    loginScreen.classList.remove("hidden");
-    appScreen.classList.add("hidden");
-    applyRolePickUI(selectedLoginRole);
-    return;
-  }
-
-  loginScreen.classList.add("hidden");
-  appScreen.classList.remove("hidden");
-
-  const currentRole = appState.session.role || "student";
-  const badgeEl = document.getElementById("active-role-badge");
-  const userEl = document.getElementById("current-user-display");
-  if (badgeEl) badgeEl.textContent = ROLE_LABELS[currentRole] || "Sinh viên";
-  if (userEl) userEl.textContent = appState.session.account;
-
-  document.querySelectorAll(".role-dashboard").forEach((sec) => sec.classList.add("hidden"));
-  const targetDash = document.getElementById(`dashboard-${currentRole}`);
-  if (targetDash) targetDash.classList.remove("hidden");
-}
-
-// ==================== TÌM KIẾM & LỌC ====================
-document.getElementById("search-input")?.addEventListener("input", (e) => {
-  searchQuery = e.target.value.trim().toLowerCase();
-  renderStudentEvents();
-});
-
-document.getElementById("student-status-filter")?.addEventListener("change", (e) => {
-  statusFilter = e.target.value;
-  renderStudentEvents();
-});
-
+/* ==================== DASHBOARD SINH VIÊN ==================== */
 function renderCategoryPills() {
-  const container = document.getElementById("category-pills");
-  if (!container) return;
-  const allCats = ["Tất cả", ...appState.categories];
-  if (!allCats.includes(activeCategory)) activeCategory = "Tất cả";
-
-  container.innerHTML = allCats
-    .map(
-      (cat) =>
-        `<button type="button" class="pill ${cat === activeCategory ? "active" : ""}" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
-    )
+  const box = document.getElementById("category-pills");
+  if (!box) return;
+  const list = ["ALL", ...appState.categories];
+  box.innerHTML = list
+    .map((cat) => {
+      const label = cat === "ALL" ? "Tất cả" : cat;
+      const active = selectedCategory === cat ? "active" : "";
+      return `<button type="button" class="pill-btn ${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(label)}</button>`;
+    })
     .join("");
 
-  container.querySelectorAll(".pill").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      activeCategory = pill.dataset.category;
-      renderCategoryPills();
-      renderStudentEvents();
+  box.querySelectorAll(".pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedCategory = btn.dataset.cat;
+      renderStudentDashboard();
     });
   });
 }
 
-function syncOrganizerSelects() {
-  const catSelect = document.getElementById("ev-category");
-  const locSelect = document.getElementById("ev-location");
-  if (!catSelect || !locSelect) return;
-  const prevCat = catSelect.value;
-  const prevLoc = locSelect.value;
-
-  catSelect.innerHTML = appState.categories
-    .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
-    .join("");
-  locSelect.innerHTML = appState.locations
-    .map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`)
-    .join("");
-
-  if (appState.categories.includes(prevCat)) catSelect.value = prevCat;
-  if (appState.locations.includes(prevLoc)) locSelect.value = prevLoc;
-}
-
-// ==================== 1. DASHBOARD SINH VIÊN ====================
-function renderStudentEvents() {
-  const grid = document.getElementById("student-events-grid");
-  if (!grid) return;
+function renderStudentDashboard() {
+  renderCategoryPills();
   const studentCode = getCurrentStudentCode();
-  const approvedEvents = appState.events.filter((ev) => ev.status === "Đã duyệt");
+  const keyword = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+  const statusFilter = document.getElementById("student-status-filter")?.value || "ALL";
 
-  const myTicketCount = appState.registrations.filter((r) => r.studentCode === studentCode).length;
-  const myWaitCount = Object.values(appState.waitlists).filter(
-    (list) => Array.isArray(list) && list.includes(studentCode)
-  ).length;
+  const approvedEvents = appState.events.filter((ev) => ev.status === "APPROVED");
+  const myTickets = appState.registrations.filter((r) => r.studentCode === studentCode);
+  const myWaitlistCount = Object.values(appState.waitlists || {}).reduce(
+    (sum, arr) => sum + (Array.isArray(arr) && arr.includes(studentCode) ? 1 : 0),
+    0
+  );
 
-  const kpiEvents = document.getElementById("stu-kpi-events");
-  const kpiTickets = document.getElementById("stu-kpi-tickets");
-  const kpiWait = document.getElementById("stu-kpi-waitlist");
-  if (kpiEvents) kpiEvents.textContent = approvedEvents.length;
-  if (kpiTickets) kpiTickets.textContent = myTicketCount;
-  if (kpiWait) kpiWait.textContent = myWaitCount;
+  const elEvents = document.getElementById("stu-kpi-events");
+  const elTickets = document.getElementById("stu-kpi-tickets");
+  const elWaitlist = document.getElementById("stu-kpi-waitlist");
+  if (elEvents) elEvents.textContent = approvedEvents.filter((e) => !e.closed).length;
+  if (elTickets) elTickets.textContent = myTickets.length;
+  if (elWaitlist) elWaitlist.textContent = myWaitlistCount;
 
   const filtered = approvedEvents.filter((ev) => {
-    const matchCat = activeCategory === "Tất cả" || ev.category === activeCategory;
+    const matchCat = selectedCategory === "ALL" || ev.category === selectedCategory;
     const matchText =
-      !searchQuery ||
-      ev.title.toLowerCase().includes(searchQuery) ||
-      ev.location.toLowerCase().includes(searchQuery) ||
-      ev.category.toLowerCase().includes(searchQuery);
+      !keyword ||
+      ev.title.toLowerCase().includes(keyword) ||
+      ev.location.toLowerCase().includes(keyword) ||
+      ev.category.toLowerCase().includes(keyword);
 
-    const isJoined = appState.registrations.some(
-      (r) => r.eventId === ev.id && r.studentCode === studentCode
-    );
-    const waitList = appState.waitlists[ev.id] || [];
-    const inWaitlist = waitList.includes(studentCode);
-    const isFull = ev.registered >= ev.capacity || !ev.registrationOpen;
+    const joined = myTickets.some((r) => r.eventId === ev.id);
+    const waitlisted = Array.isArray(appState.waitlists[ev.id]) && appState.waitlists[ev.id].includes(studentCode);
+    const full = ev.registered >= ev.capacity || ev.closed;
 
     let matchStatus = true;
-    if (statusFilter === "JOINED") matchStatus = isJoined;
-    if (statusFilter === "WAITLIST") matchStatus = inWaitlist;
-    if (statusFilter === "AVAILABLE") matchStatus = !isJoined && !isFull;
+    if (statusFilter === "JOINED") matchStatus = joined;
+    else if (statusFilter === "WAITLIST") matchStatus = waitlisted;
+    else if (statusFilter === "AVAILABLE") matchStatus = !joined && !waitlisted && !full;
 
     return matchCat && matchText && matchStatus;
   });
 
-  if (filtered.length === 0) {
-    grid.innerHTML = `<div class="card empty-note">Không tìm thấy sự kiện phù hợp.</div>`;
-    return;
-  }
+  const grid = document.getElementById("student-events-grid");
+  if (!grid) return;
 
-  grid.innerHTML = filtered
-    .map((ev) => {
-      const percent = ev.capacity > 0 ? Math.min(100, Math.round((ev.registered / ev.capacity) * 100)) : 0;
-      const isJoined = appState.registrations.some(
-        (r) => r.eventId === ev.id && r.studentCode === studentCode
-      );
-      const waitList = appState.waitlists[ev.id] || [];
-      const inWaitlist = waitList.includes(studentCode);
-      const isFull = ev.registered >= ev.capacity;
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="card"><p class="card-sub">Không tìm thấy sự kiện phù hợp.</p></div>`;
+  } else {
+    grid.innerHTML = filtered
+      .map((ev) => {
+        const joined = myTickets.some((r) => r.eventId === ev.id);
+        const waitlisted = Array.isArray(appState.waitlists[ev.id]) && appState.waitlists[ev.id].includes(studentCode);
+        const full = ev.registered >= ev.capacity;
+        const pct = Math.min(100, Math.round((ev.registered / Math.max(1, ev.capacity)) * 100));
 
-      let leftLabel = `${ev.registered}/${ev.capacity} đã đăng ký`;
-      let actionHtml = `<button type="button" class="btn-navy" onclick="handleStudentAction(${ev.id})">Đăng<br />ký</button>`;
+        let actionHtml = "";
+        if (joined) {
+          actionHtml = `
+            <button type="button" class="btn-navy btn-sm" data-view-qr="${ev.id}">Vé QR</button>
+            <button type="button" class="btn-outline btn-sm" data-cancel-reg="${ev.id}">Hủy</button>
+          `;
+        } else if (waitlisted) {
+          actionHtml = `<span class="status-badge status-pending">Chờ slot</span>`;
+        } else if (ev.closed) {
+          actionHtml = `<span class="status-badge status-rejected">Đã đóng ĐK</span>`;
+        } else if (full) {
+          actionHtml = `<button type="button" class="btn-outline btn-sm" data-join-waitlist="${ev.id}">Vào danh sách chờ</button>`;
+        } else {
+          actionHtml = `<button type="button" class="btn-navy btn-sm" data-join-event="${ev.id}">Đăng ký</button>`;
+        }
 
-      if (isJoined) {
-        actionHtml = `
-          <div class="card-btn-group">
-            <button type="button" class="btn-navy registered" onclick="openQrModalByEvent(${ev.id}, false)">Vé QR</button>
-            <button type="button" class="btn-soft-danger" onclick="cancelRegistration(${ev.id})">Hủy</button>
+        return `
+          <div class="event-card">
+            <div>
+              <span class="event-date-chip">${escapeHtml(formatShortDate(ev.date))}</span>
+              <div class="event-title">${escapeHtml(ev.title)}</div>
+              <div class="event-meta">${escapeHtml(ev.category)} · ${escapeHtml(ev.location)}</div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+              <div class="ticket-sub">${ev.registered}/${ev.capacity} đã đăng ký${full ? " · Hết chỗ" : ""}</div>
+            </div>
+            <div class="event-footer">${actionHtml}</div>
           </div>
         `;
-      } else if (!ev.registrationOpen) {
-        leftLabel = `Đã đóng<br />đăng ký`;
-        actionHtml = `<button type="button" class="btn-outline btn-sm" disabled>Đã đóng</button>`;
-      } else if (inWaitlist) {
-        const pos = waitList.indexOf(studentCode) + 1;
-        leftLabel = `Hàng chờ #${pos} (${waitList.length})`;
-        actionHtml = `<button type="button" class="btn-soft-danger" onclick="leaveWaitlist(${ev.id})">Rời chờ</button>`;
-      } else if (isFull) {
-        leftLabel = `Đã đủ<br />chỗ (${waitList.length} chờ)`;
-        actionHtml = `<button type="button" class="btn-navy" onclick="handleStudentAction(${ev.id})">Vào danh sách<br />chờ</button>`;
-      }
+      })
+      .join("");
+  }
 
-      return `
-        <article class="event-card">
-          <div class="date-box">
-            <span class="date-day">${escapeHtml(ev.day)}</span>
-            <span class="date-month">${escapeHtml(ev.month)}</span>
-          </div>
-          <div class="event-body">
-            <h3 class="event-title">${escapeHtml(ev.title)}</h3>
-            <p class="event-sub">${escapeHtml(ev.category)} · ${escapeHtml(ev.location)}</p>
-            <div class="progress-track">
-              <div class="progress-fill" style="width: ${percent}%;"></div>
-            </div>
-            <div class="event-footer">
-              <span class="reg-count">${leftLabel}</span>
-              ${actionHtml}
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
+  grid.querySelectorAll("[data-join-event]").forEach((btn) => {
+    btn.addEventListener("click", () => joinEvent(Number(btn.dataset.joinEvent)));
+  });
+  grid.querySelectorAll("[data-join-waitlist]").forEach((btn) => {
+    btn.addEventListener("click", () => joinWaitlist(Number(btn.dataset.joinWaitlist)));
+  });
+  grid.querySelectorAll("[data-cancel-reg]").forEach((btn) => {
+    btn.addEventListener("click", () => cancelRegistration(Number(btn.dataset.cancelReg)));
+  });
+  grid.querySelectorAll("[data-view-qr]").forEach((btn) => {
+    btn.addEventListener("click", () => openQrModalByEvent(Number(btn.dataset.viewQr)));
+  });
+
+  renderMyTickets(studentCode);
 }
 
-function handleStudentAction(eventId) {
-  const ev = appState.events.find((item) => item.id === eventId);
-  if (!ev || ev.status !== "Đã duyệt") return;
-  if (!ev.registrationOpen) {
-    showToast("Sự kiện này đã đóng đăng ký.");
-    return;
-  }
+function renderMyTickets(studentCode) {
+  const listEl = document.getElementById("my-tickets-list");
+  if (!listEl) return;
 
-  const studentCode = getCurrentStudentCode();
-  const existing = appState.registrations.find(
-    (r) => r.eventId === eventId && r.studentCode === studentCode
+  const regs = appState.registrations.filter((r) => r.studentCode === studentCode);
+  const waitEvents = appState.events.filter(
+    (ev) => Array.isArray(appState.waitlists[ev.id]) && appState.waitlists[ev.id].includes(studentCode)
   );
-  if (existing) {
-    openQrModal(ev, existing, false);
+
+  if (!regs.length && !waitEvents.length) {
+    listEl.innerHTML = `<p class="card-sub">Bạn chưa đăng ký sự kiện nào.</p>`;
     return;
   }
 
-  if (ev.registered < ev.capacity) {
-    ev.registered += 1;
-    const ticket = {
-      eventId: ev.id,
-      studentCode,
-      studentName: studentCode === "233148201036" ? "Vũ Xuân Mai" : appState.session.fullName || "Sinh viên HPU",
-      ticketCode: `${buildTicketCode(ev)}-${studentCode.slice(-4)}`,
-      checkedIn: false
-    };
-    appState.registrations.push(ticket);
-    addLog(`SV ${studentCode} đăng ký sự kiện "${ev.title}".`);
+  const regHtml = regs.map((r) => {
+    const ev = appState.events.find((e) => e.id === r.eventId);
+    if (!ev) return "";
+    const info = getAttendanceStatusInfo(r);
+    const timeDetail = `Vào: ${r.checkInAt || "--:--"} · Hoàn thành/Ra: ${r.checkOutAt || "--:--"}`;
+    return `
+      <div class="ticket-row">
+        <div>
+          <strong>${escapeHtml(ev.title)}</strong>
+          <div class="ticket-sub">Mã QR riêng: <strong>${escapeHtml(r.ticketCode)}</strong> · ${escapeHtml(formatShortDate(ev.date))} · ${escapeHtml(ev.location)}</div>
+          <div class="ticket-sub">${escapeHtml(timeDetail)}</div>
+        </div>
+        <div class="row-actions">
+          <span class="status-badge ${info.cls}">${escapeHtml(info.text)}</span>
+          <button type="button" class="btn-navy btn-sm" data-open-ticket="${escapeHtml(r.ticketCode)}">Xem QR</button>
+          <button type="button" class="btn-outline btn-sm" data-cancel-ticket="${ev.id}">Hủy vé</button>
+        </div>
+      </div>
+    `;
+  });
+
+  const waitHtml = waitEvents.map(
+    (ev) => `
+      <div class="ticket-row">
+        <div>
+          <strong>${escapeHtml(ev.title)}</strong>
+          <div class="ticket-sub">Đang chờ slot · ${escapeHtml(formatShortDate(ev.date))} · ${escapeHtml(ev.location)}</div>
+        </div>
+        <span class="status-badge status-pending">Danh sách chờ</span>
+      </div>
+    `
+  );
+
+  listEl.innerHTML = [...regHtml, ...waitHtml].join("");
+
+  listEl.querySelectorAll("[data-open-ticket]").forEach((btn) => {
+    btn.addEventListener("click", () => openQrModalByTicketCode(btn.dataset.openTicket));
+  });
+  listEl.querySelectorAll("[data-cancel-ticket]").forEach((btn) => {
+    btn.addEventListener("click", () => cancelRegistration(Number(btn.dataset.cancelTicket)));
+  });
+}
+
+function joinEvent(eventId) {
+  const ev = appState.events.find((e) => e.id === eventId);
+  if (!ev || ev.closed || ev.registered >= ev.capacity) return;
+
+  const profile = getCurrentStudentProfile();
+  if (appState.registrations.some((r) => r.eventId === eventId && r.studentCode === profile.studentCode)) return;
+
+  const ticketCode = buildTicketCode(ev, profile.studentCode);
+  ev.registered += 1;
+  ev.attendees = ev.attendees || [];
+  if (!ev.attendees.some((a) => a.studentCode === profile.studentCode)) {
+    ev.attendees.push({
+      studentCode: profile.studentCode,
+      name: profile.name,
+      className: profile.className,
+      ticketCode,
+      checkedIn: false,
+      checkInAt: "",
+      checkOutAt: ""
+    });
+  }
+
+  appState.registrations.push({
+    eventId,
+    studentCode: profile.studentCode,
+    ticketCode,
+    checkedIn: false,
+    checkInAt: "",
+    checkOutAt: ""
+  });
+
+  addLog(`SV ${profile.studentCode} đăng ký "${ev.title}" — mã QR: ${ticketCode}.`);
+  saveState();
+  renderAll();
+  showToast(`Đăng ký thành công! Mã QR riêng: ${ticketCode}`);
+}
+
+function joinWaitlist(eventId) {
+  const ev = appState.events.find((e) => e.id === eventId);
+  if (!ev) return;
+  const studentCode = getCurrentStudentCode();
+  appState.waitlists[eventId] = appState.waitlists[eventId] || [];
+  if (!appState.waitlists[eventId].includes(studentCode)) {
+    appState.waitlists[eventId].push(studentCode);
+    addLog(`SV ${studentCode} vào danh sách chờ "${ev.title}".`);
     saveState();
     renderAll();
-    openQrModal(ev, ticket, true);
-  } else {
-    if (!appState.waitlists[eventId]) appState.waitlists[eventId] = [];
-    if (!appState.waitlists[eventId].includes(studentCode)) {
-      appState.waitlists[eventId].push(studentCode);
-      addLog(`SV ${studentCode} vào danh sách chờ sự kiện "${ev.title}".`);
-      saveState();
-      renderAll();
-      showToast(`Đã vào danh sách chờ (#${appState.waitlists[eventId].length}).`);
-    }
+    showToast("Đã vào danh sách chờ.");
   }
 }
 
 function cancelRegistration(eventId) {
-  const ev = appState.events.find((item) => item.id === eventId);
   const studentCode = getCurrentStudentCode();
-  if (!ev) return;
-
-  const idx = appState.registrations.findIndex(
-    (r) => r.eventId === eventId && r.studentCode === studentCode
-  );
+  const idx = appState.registrations.findIndex((r) => r.eventId === eventId && r.studentCode === studentCode);
   if (idx === -1) return;
 
   appState.registrations.splice(idx, 1);
-  ev.registered = Math.max(0, ev.registered - 1);
-
-  const waitQueue = appState.waitlists[eventId] || [];
-  if (waitQueue.length > 0 && ev.registered < ev.capacity) {
-    const promotedCode = waitQueue.shift();
-    ev.registered += 1;
-    appState.registrations.push({
-      eventId: ev.id,
-      studentCode: promotedCode,
-      studentName: "Sinh viên HPU",
-      ticketCode: `${buildTicketCode(ev)}-${promotedCode.slice(-4)}`,
-      checkedIn: false
-    });
-    addLog(`SV ${promotedCode} được đôn từ danh sách chờ lên có vé "${ev.title}".`);
+  const ev = appState.events.find((e) => e.id === eventId);
+  if (ev) {
+    ev.registered = Math.max(0, ev.registered - 1);
+    ev.attendees = (ev.attendees || []).filter((a) => a.studentCode !== studentCode);
+    syncEventCheckinCount(ev);
+    addLog(`SV ${studentCode} hủy vé sự kiện "${ev.title}".`);
   }
 
-  addLog(`SV ${studentCode} hủy đăng ký sự kiện "${ev.title}".`);
   saveState();
   renderAll();
   showToast("Đã hủy đăng ký sự kiện.");
 }
 
-function leaveWaitlist(eventId) {
-  const studentCode = getCurrentStudentCode();
-  const waitQueue = appState.waitlists[eventId] || [];
-  appState.waitlists[eventId] = waitQueue.filter((code) => code !== studentCode);
-  saveState();
-  renderAll();
-  showToast("Đã rời khỏi danh sách chờ.");
-}
-
-function renderMyTickets() {
-  const container = document.getElementById("my-tickets-list");
-  if (!container) return;
-  const studentCode = getCurrentStudentCode();
-
-  const myRegs = appState.registrations.filter((r) => r.studentCode === studentCode);
-  const myWaitEventIds = Object.entries(appState.waitlists)
-    .filter(([, list]) => Array.isArray(list) && list.includes(studentCode))
-    .map(([id]) => Number(id));
-
-  if (myRegs.length === 0 && myWaitEventIds.length === 0) {
-    container.innerHTML = `<p class="empty-note">Sinh viên ${escapeHtml(studentCode)} chưa có vé hoặc lượt chờ nào.</p>`;
-    return;
-  }
-
-  const regHtml = myRegs.map((reg) => {
-    const ev = appState.events.find((e) => e.id === reg.eventId);
-    if (!ev) return "";
-    const statusText = reg.checkedIn ? "Đã check-in" : "Chưa check-in";
-    const badgeClass = reg.checkedIn ? "status-approved" : "status-pending";
-    return `
-      <div class="ticket-row">
-        <div>
-          <div class="ticket-title">${escapeHtml(ev.title)}</div>
-          <div class="ticket-sub">Mã vé: <strong>${escapeHtml(reg.ticketCode)}</strong> · ${escapeHtml(ev.dateShort)} · ${escapeHtml(ev.location)}</div>
-        </div>
-        <div class="row-actions">
-          <span class="status-badge ${badgeClass}">${statusText}</span>
-          <button type="button" class="btn-navy btn-sm" onclick="openQrModalByEvent(${ev.id}, false)">Xem QR</button>
-          <button type="button" class="btn-soft-danger" onclick="cancelRegistration(${ev.id})">Hủy vé</button>
-        </div>
-      </div>
-    `;
-  });
-
-  const waitHtml = myWaitEventIds.map((evId) => {
-    const ev = appState.events.find((e) => e.id === evId);
-    if (!ev) return "";
-    const pos = (appState.waitlists[evId] || []).indexOf(studentCode) + 1;
-    return `
-      <div class="ticket-row">
-        <div>
-          <div class="ticket-title">${escapeHtml(ev.title)}</div>
-          <div class="ticket-sub">Vị trí danh sách chờ: <strong>#${pos}</strong> · ${escapeHtml(ev.dateShort)}</div>
-        </div>
-        <div class="row-actions">
-          <span class="status-badge status-pending">Danh sách chờ</span>
-          <button type="button" class="btn-soft-danger" onclick="leaveWaitlist(${ev.id})">Rời chờ</button>
-        </div>
-      </div>
-    `;
-  });
-
-  container.innerHTML = [...regHtml, ...waitHtml].join("");
-}
-
-// ==================== MODAL VÉ QR & QUÉT CHECK-IN ====================
-function openQrModalByEvent(eventId, isNew) {
-  const ev = appState.events.find((e) => e.id === eventId);
-  if (!ev) return;
-  const studentCode = getCurrentStudentCode();
-  const reg = appState.registrations.find(
-    (r) => r.eventId === eventId && r.studentCode === studentCode
-  ) || {
-    eventId: ev.id,
-    studentCode,
-    studentName: "Sinh viên HPU",
-    ticketCode: `${buildTicketCode(ev)}-${studentCode.slice(-4)}`,
-    checkedIn: false
-  };
-  openQrModal(ev, reg, isNew);
-}
-
-function openQrModal(ev, reg, isNew) {
-  document.getElementById("qr-status-badge").textContent = isNew
-    ? "Đã xác nhận đăng ký"
-    : "Vé tham gia sự kiện";
-  document.getElementById("qr-event-title").textContent = ev.title;
-  document.getElementById("qr-event-meta").textContent = `${ev.category} · ${ev.dateShort} · ${ev.location}`;
-  document.getElementById("qr-ticket-code").textContent = reg.ticketCode;
-  document.getElementById("qr-checkin-state").textContent = reg.checkedIn
-    ? "Trạng thái: Đã check-in"
-    : "Trạng thái: Chưa check-in";
-
-  drawPseudoQr(`${reg.ticketCode}|${reg.studentCode}|${ev.id}`);
-  document.getElementById("qr-modal").classList.remove("hidden");
-}
-
-function closeQrModal() {
-  document.getElementById("qr-modal").classList.add("hidden");
-}
-
-document.getElementById("close-qr-modal")?.addEventListener("click", closeQrModal);
-document.getElementById("confirm-qr-btn")?.addEventListener("click", closeQrModal);
-document.getElementById("qr-modal")?.addEventListener("click", (e) => {
-  if (e.target.id === "qr-modal") closeQrModal();
-});
-
-let qrCodeInstance = null;
-
-function drawPseudoQr(seedText) {
+/* ==================== VÉ QR & QUÉT CAMERA ĐIỂM DANH ==================== */
+function drawQrCode(ticketCode) {
   const container = document.getElementById("qr-code-container");
   if (!container) return;
-
   container.innerHTML = "";
+
   if (typeof QRCode !== "undefined") {
     qrCodeInstance = new QRCode(container, {
-      text: String(seedText),
+      text: String(ticketCode),
       width: 164,
       height: 164,
       colorDark: "#072c44",
@@ -809,72 +663,325 @@ function drawPseudoQr(seedText) {
       correctLevel: QRCode.CorrectLevel.M
     });
   } else {
-    container.innerHTML = `<div style="padding:12px;font-weight:700;color:#072c44;">${escapeHtml(seedText)}</div>`;
+    container.innerHTML = `<strong>${escapeHtml(ticketCode)}</strong>`;
   }
 }
 
-document.getElementById("open-scanner-btn")?.addEventListener("click", () => {
-  const studentCode = getCurrentStudentCode();
-  const myRegs = appState.registrations.filter((r) => r.studentCode === studentCode);
-  const quickBox = document.getElementById("scanner-quick-tickets");
-  const input = document.getElementById("scanner-code-input");
+function openQrModalByTicketCode(ticketCode) {
+  const reg = appState.registrations.find((r) => r.ticketCode === ticketCode);
+  if (!reg) return;
+  const ev = appState.events.find((e) => e.id === reg.eventId);
+  if (!ev) return;
 
-  if (myRegs.length > 0) {
-    input.value = myRegs[0].ticketCode;
-    quickBox.innerHTML = myRegs
-      .map(
-        (r) =>
-          `<button type="button" class="quick-chip" data-code="${escapeHtml(r.ticketCode)}">${escapeHtml(r.ticketCode)}</button>`
-      )
+  const user = appState.users.find((u) => u.account.toLowerCase() === reg.studentCode.toLowerCase());
+  const att = (ev.attendees || []).find((a) => a.studentCode.toLowerCase() === reg.studentCode.toLowerCase());
+  const studentName = att?.name || user?.name || appState.session.name || "Sinh viên HPU";
+  const studentClass = att?.className || user?.className || "";
+
+  const info = getAttendanceStatusInfo(reg);
+  document.getElementById("qr-status-badge").textContent = info.text;
+  document.getElementById("qr-event-title").textContent = ev.title;
+  document.getElementById("qr-event-meta").textContent = `${ev.category} · ${formatShortDate(ev.date)} · ${ev.location}`;
+
+  const studentInfoEl = document.getElementById("qr-student-info");
+  if (studentInfoEl) {
+    studentInfoEl.textContent = `Sinh viên: ${studentName} (${reg.studentCode}${studentClass ? " - " + studentClass : ""})`;
+  }
+
+  document.getElementById("qr-ticket-code").textContent = reg.ticketCode;
+  document.getElementById("qr-checkin-state").textContent =
+    `${info.text} | Vào: ${reg.checkInAt || "--:--"} · Hoàn thành/Ra: ${reg.checkOutAt || "--:--"}`;
+
+  drawQrCode(reg.ticketCode);
+  document.getElementById("qr-modal")?.classList.remove("hidden");
+}
+
+function openQrModalByEvent(eventId) {
+  const studentCode = getCurrentStudentCode();
+  const reg = appState.registrations.find((r) => r.eventId === eventId && r.studentCode === studentCode);
+  if (reg) openQrModalByTicketCode(reg.ticketCode);
+}
+
+document.getElementById("close-qr-modal")?.addEventListener("click", () => {
+  document.getElementById("qr-modal")?.classList.add("hidden");
+});
+
+document.getElementById("confirm-qr-btn")?.addEventListener("click", () => {
+  document.getElementById("qr-modal")?.classList.add("hidden");
+});
+
+function extractTicketCode(rawText) {
+  const cleaned = String(rawText || "").trim();
+  if (!cleaned) return "";
+  if (cleaned.includes("|")) return cleaned.split("|")[0].trim();
+  if (cleaned.includes(":")) return cleaned.split(":").pop().trim();
+  return cleaned;
+}
+
+async function startQrCamera() {
+  const readerEl = document.getElementById("qr-camera-reader");
+  if (!readerEl || typeof Html5Qrcode === "undefined" || isCameraRunning) return;
+
+  try {
+    if (!html5QrScanner) {
+      html5QrScanner = new Html5Qrcode("qr-camera-reader");
+    }
+    await html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 210, height: 210 } },
+      (decodedText) => {
+        const code = extractTicketCode(decodedText);
+        const input = document.getElementById("scanner-code-input");
+        if (input) input.value = code;
+        processAttendance(code);
+      },
+      () => {}
+    );
+    isCameraRunning = true;
+  } catch {
+    showToast("Không bật được camera. Bạn có thể chọn mã vé mẫu hoặc nhập mã thủ công.");
+  }
+}
+
+async function stopQrCamera() {
+  if (html5QrScanner && isCameraRunning) {
+    try {
+      await html5QrScanner.stop();
+      await html5QrScanner.clear();
+    } catch {}
+  }
+  isCameraRunning = false;
+}
+
+function processAttendance(rawCode, forcedMode = null) {
+  const code = extractTicketCode(rawCode);
+  if (!code) {
+    showToast("Vui lòng quét hoặc nhập mã vé.");
+    return;
+  }
+
+  const reg = appState.registrations.find((r) => r.ticketCode.toLowerCase() === code.toLowerCase());
+  if (!reg) {
+    showToast("Không tìm thấy mã vé này trong hệ thống.");
+    return;
+  }
+
+  if (activeScannerEventId && reg.eventId !== activeScannerEventId) {
+    showToast("Mã vé này thuộc sự kiện khác, không khớp với sự kiện đang chọn.");
+    return;
+  }
+
+  const ev = appState.events.find((e) => e.id === reg.eventId);
+  const mode = forcedMode || document.getElementById("scan-mode-select")?.value || "AUTO";
+  const nowTime = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+
+  let action = mode;
+  if (action === "AUTO") {
+    action = !reg.checkInAt && !reg.checkedIn ? "IN" : "OUT";
+  }
+
+  const user = appState.users.find((u) => u.account.toLowerCase() === reg.studentCode.toLowerCase());
+  const attMatch = (ev?.attendees || []).find((a) => a.studentCode.toLowerCase() === reg.studentCode.toLowerCase());
+  const stuLabel = `${attMatch?.name || user?.name || reg.studentCode} (${reg.studentCode})`;
+
+  if (action === "IN") {
+    reg.checkInAt = reg.checkInAt || nowTime;
+    reg.checkedIn = true;
+    showToast(`Đã điểm danh VÀO [${reg.checkInAt}] — ${stuLabel}`);
+    if (ev) addLog(`Điểm danh VÀO [${reg.checkInAt}] cho ${stuLabel} (${reg.ticketCode}) — "${ev.title}".`);
+  } else {
+    if (!reg.checkInAt) {
+      reg.checkInAt = nowTime;
+      reg.checkedIn = true;
+    }
+    reg.checkOutAt = nowTime;
+    showToast(`Đã điểm danh HOÀN THÀNH / RA [${reg.checkOutAt}] — ${stuLabel}`);
+    if (ev) addLog(`Điểm danh HOÀN THÀNH / RA [${reg.checkOutAt}] cho ${stuLabel} (${reg.ticketCode}) — "${ev.title}".`);
+  }
+
+  if (ev) {
+    ev.attendees = ev.attendees || [];
+    let att = ev.attendees.find((a) => a.ticketCode === reg.ticketCode);
+    if (!att) {
+      att = {
+        studentCode: reg.studentCode,
+        name: user?.name || reg.studentCode,
+        className: user?.className || "CN2301",
+        ticketCode: reg.ticketCode,
+        checkedIn: true,
+        checkInAt: reg.checkInAt,
+        checkOutAt: reg.checkOutAt
+      };
+      ev.attendees.push(att);
+    } else {
+      att.checkedIn = true;
+      att.checkInAt = reg.checkInAt;
+      att.checkOutAt = reg.checkOutAt;
+    }
+    syncEventCheckinCount(ev);
+  }
+
+  const lastResultEl = document.getElementById("scanner-last-result");
+  if (lastResultEl) {
+    lastResultEl.textContent =
+      action === "IN"
+        ? `✓ Ghi nhận VÀO lúc ${reg.checkInAt} — ${stuLabel}`
+        : `✓ Ghi nhận HOÀN THÀNH / RA lúc ${reg.checkOutAt} — ${stuLabel}`;
+  }
+
+  saveState();
+  stopQrCamera();
+  document.getElementById("scanner-modal")?.classList.add("hidden");
+  renderAll();
+  if (selectedOrganizerEventId) openAttendeesPanel(selectedOrganizerEventId);
+}
+
+function openScannerModal(eventId = null) {
+  activeScannerEventId = eventId;
+  const contextMeta = document.getElementById("scanner-context-meta");
+  const lastResultEl = document.getElementById("scanner-last-result");
+  if (lastResultEl) lastResultEl.textContent = "";
+
+  let candidates = appState.registrations;
+  if (eventId) {
+    const ev = appState.events.find((e) => e.id === eventId);
+    candidates = appState.registrations.filter((r) => r.eventId === eventId);
+    if (contextMeta && ev) {
+      contextMeta.textContent = `Đang quét QR điểm danh cho sự kiện: ${ev.title}`;
+    }
+  } else if (contextMeta) {
+    contextMeta.textContent = "Đưa camera vào mã QR riêng trên vé của sinh viên sau khi tham gia / hoàn thành sự kiện.";
+  }
+
+  const input = document.getElementById("scanner-code-input");
+  const quickBox = document.getElementById("scanner-quick-tickets");
+  const sampleList = candidates.slice(0, 6);
+
+  if (sampleList.length && input && quickBox) {
+    input.value = sampleList[0].ticketCode;
+    quickBox.innerHTML = sampleList
+      .map((r) => `<button type="button" class="quick-chip" data-code="${escapeHtml(r.ticketCode)}">${escapeHtml(r.ticketCode)}</button>`)
       .join("");
     quickBox.querySelectorAll(".quick-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         input.value = chip.dataset.code;
       });
     });
-  } else {
+  } else if (input && quickBox) {
     input.value = "";
-    quickBox.innerHTML = `<span class="ticket-sub">Chưa có vé nào cho MSV ${escapeHtml(studentCode)}.</span>`;
+    quickBox.innerHTML = `<span class="ticket-sub">Chưa có mã vé sinh viên nào trong mục này.</span>`;
   }
 
-  document.getElementById("scanner-modal").classList.remove("hidden");
+  document.getElementById("scanner-modal")?.classList.remove("hidden");
+  startQrCamera();
+}
+
+document.getElementById("open-org-scanner-btn")?.addEventListener("click", () => {
+  openScannerModal(null);
 });
 
-document.getElementById("close-scanner-modal")?.addEventListener("click", () => {
-  document.getElementById("scanner-modal").classList.add("hidden");
+document.getElementById("scan-current-event-btn")?.addEventListener("click", () => {
+  openScannerModal(selectedOrganizerEventId);
 });
 
-document.getElementById("scanner-modal")?.addEventListener("click", (e) => {
-  if (e.target.id === "scanner-modal") {
-    document.getElementById("scanner-modal").classList.add("hidden");
-  }
+document.getElementById("toggle-camera-btn")?.addEventListener("click", () => {
+  if (isCameraRunning) stopQrCamera();
+  else startQrCamera();
+});
+
+document.getElementById("close-scanner-modal")?.addEventListener("click", async () => {
+  await stopQrCamera();
+  document.getElementById("scanner-modal")?.classList.add("hidden");
 });
 
 document.getElementById("submit-checkin-btn")?.addEventListener("click", () => {
-  const code = document.getElementById("scanner-code-input").value.trim();
-  if (!code) {
-    showToast("Vui lòng nhập hoặc chọn mã vé QR.");
-    return;
-  }
-  const reg = appState.registrations.find((r) => r.ticketCode.toLowerCase() === code.toLowerCase());
-  if (!reg) {
-    showToast("Không tìm thấy mã vé hợp lệ.");
-    return;
-  }
-  reg.checkedIn = true;
-  const ev = appState.events.find((e) => e.id === reg.eventId);
-  addLog(`Check-in thành công vé ${reg.ticketCode} (${ev ? ev.title : "Sự kiện"}).`);
-  saveState();
-  document.getElementById("scanner-modal").classList.add("hidden");
-  renderAll();
-  showToast(`Đã check-in vé ${reg.ticketCode}!`);
+  const code = document.getElementById("scanner-code-input")?.value || "";
+  processAttendance(code);
 });
 
-// ==================== 2. DASHBOARD BAN TỔ CHỨC ====================
+/* ==================== DASHBOARD BAN TỔ CHỨC ==================== */
+function populateOrganizerSelects() {
+  const catSel = document.getElementById("ev-category");
+  const locSel = document.getElementById("ev-location");
+  if (catSel) {
+    catSel.innerHTML = appState.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+  }
+  if (locSel) {
+    locSel.innerHTML = appState.locations.map((l) => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+  }
+}
+
+function renderOrganizerDashboard() {
+  populateOrganizerSelects();
+
+  const elTotal = document.getElementById("org-kpi-total");
+  const elPending = document.getElementById("org-kpi-pending");
+  const elReg = document.getElementById("org-kpi-reg");
+  if (elTotal) elTotal.textContent = appState.events.length;
+  if (elPending) elPending.textContent = appState.events.filter((e) => e.status === "PENDING").length;
+  if (elReg) elReg.textContent = appState.events.reduce((s, e) => s + e.registered, 0);
+
+  const tbody = document.getElementById("organizer-events-tbody");
+  if (!tbody) return;
+
+  tbody.innerHTML = appState.events
+    .map((ev) => {
+      syncEventCheckinCount(ev);
+      const badge =
+        ev.status === "APPROVED"
+          ? `<span class="status-badge status-approved">Đã duyệt</span>`
+          : ev.status === "REJECTED"
+          ? `<span class="status-badge status-rejected">Từ chối</span>`
+          : `<span class="status-badge status-pending">Chờ duyệt</span>`;
+
+      const toggleLabel = ev.closed ? "Mở ĐK" : "Đóng ĐK";
+      return `
+        <tr>
+          <td><strong>${escapeHtml(ev.title)}</strong><div class="ticket-sub">${escapeHtml(ev.category)}</div></td>
+          <td>${escapeHtml(formatShortDate(ev.date))}</td>
+          <td>${escapeHtml(ev.location)}</td>
+          <td>${ev.registered}/${ev.capacity}</td>
+          <td>${ev.checkedIn}</td>
+          <td>${badge}</td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-outline btn-sm" data-edit-ev="${ev.id}">Sửa</button>
+              <button type="button" class="btn-outline btn-sm" data-toggle-ev="${ev.id}">${toggleLabel}</button>
+              <button type="button" class="btn-navy btn-sm" data-ds-ev="${ev.id}">DS</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  tbody.querySelectorAll("[data-edit-ev]").forEach((btn) => {
+    btn.addEventListener("click", () => startEditEvent(Number(btn.dataset.editEv)));
+  });
+  tbody.querySelectorAll("[data-toggle-ev]").forEach((btn) => {
+    btn.addEventListener("click", () => toggleCloseEvent(Number(btn.dataset.toggleEv)));
+  });
+  tbody.querySelectorAll("[data-ds-ev]").forEach((btn) => {
+    btn.addEventListener("click", () => openAttendeesPanel(Number(btn.dataset.dsEv)));
+  });
+}
+
+function startEditEvent(eventId) {
+  const ev = appState.events.find((e) => e.id === eventId);
+  if (!ev) return;
+  document.getElementById("ev-edit-id").value = ev.id;
+  document.getElementById("ev-name").value = ev.title;
+  document.getElementById("ev-category").value = ev.category;
+  document.getElementById("ev-date").value = ev.date;
+  document.getElementById("ev-location").value = ev.location;
+  document.getElementById("ev-capacity").value = ev.capacity;
+  document.getElementById("org-form-title").textContent = "Chỉnh sửa sự kiện";
+  document.getElementById("org-submit-btn").textContent = "Lưu thay đổi";
+  document.getElementById("org-cancel-edit-btn").classList.remove("hidden");
+}
+
 function resetOrganizerForm() {
-  const form = document.getElementById("create-event-form");
-  if (!form) return;
-  form.reset();
+  document.getElementById("create-event-form")?.reset();
   document.getElementById("ev-edit-id").value = "";
   document.getElementById("ev-capacity").value = "100";
   document.getElementById("org-form-title").textContent = "Tạo sự kiện mới";
@@ -886,166 +993,130 @@ document.getElementById("org-cancel-edit-btn")?.addEventListener("click", resetO
 
 document.getElementById("create-event-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  const editId = Number(document.getElementById("ev-edit-id").value || 0);
-  const title = document.getElementById("ev-name").value.trim();
-  const category = document.getElementById("ev-category").value;
-  const dateVal = document.getElementById("ev-date").value;
-  const location = document.getElementById("ev-location").value;
-  const capacity = Math.max(1, Number(document.getElementById("ev-capacity").value) || 100);
+  const editId = Number(document.getElementById("ev-edit-id")?.value || 0);
+  const title = document.getElementById("ev-name")?.value.trim() || "";
+  const category = document.getElementById("ev-category")?.value || "Hội thảo";
+  const date = document.getElementById("ev-date")?.value || "";
+  const location = document.getElementById("ev-location")?.value || "Hội trường A1";
+  const capacity = Math.max(1, Number(document.getElementById("ev-capacity")?.value || 100));
 
-  if (!title) return;
-  const parsed = parseDateParts(dateVal);
+  if (!title || !date) return;
 
   if (editId) {
     const ev = appState.events.find((item) => item.id === editId);
     if (ev) {
       ev.title = title;
       ev.category = category;
-      ev.isoDate = dateVal || ev.isoDate;
-      ev.day = parsed.day;
-      ev.month = parsed.month;
-      ev.dateShort = parsed.dateShort;
+      ev.date = date;
       ev.location = location;
-      ev.capacity = Math.max(capacity, ev.registered);
-      ev.status = "Chờ duyệt";
-      ev.rejectReason = "";
-      addLog(`Ban tổ chức cập nhật & gửi duyệt lại "${title}".`);
-      showToast("Đã cập nhật và gửi duyệt lại sự kiện.");
+      ev.capacity = capacity;
+      addLog(`Cập nhật sự kiện "${title}".`);
+      showToast("Đã cập nhật sự kiện.");
     }
   } else {
-    const newEvent = {
-      id: appState.events.length ? Math.max(...appState.events.map((item) => item.id)) + 1 : 1,
+    const nextId = appState.events.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+    appState.events.unshift({
+      id: nextId,
       title,
       category,
-      day: parsed.day,
-      month: parsed.month,
-      dateShort: parsed.dateShort,
-      isoDate: dateVal || "",
+      date,
       location,
-      registered: 0,
       capacity,
-      status: "Chờ duyệt",
-      registrationOpen: true,
-      rejectReason: ""
-    };
-    appState.events.push(newEvent);
-    addLog(`Ban tổ chức tạo sự kiện mới "${title}" (Chờ duyệt).`);
+      registered: 0,
+      checkedIn: 0,
+      status: "PENDING",
+      closed: false,
+      attendees: []
+    });
+    addLog(`Tạo sự kiện mới "${title}" (chờ duyệt).`);
     showToast("Đã gửi sự kiện chờ duyệt.");
   }
 
-  resetOrganizerForm();
   saveState();
+  resetOrganizerForm();
   renderAll();
 });
 
-function startEditEvent(eventId) {
-  const ev = appState.events.find((item) => item.id === eventId);
+function toggleCloseEvent(eventId) {
+  const ev = appState.events.find((e) => e.id === eventId);
   if (!ev) return;
-  syncOrganizerSelects();
-  document.getElementById("ev-edit-id").value = ev.id;
-  document.getElementById("ev-name").value = ev.title;
-  document.getElementById("ev-category").value = ev.category;
-  document.getElementById("ev-date").value = ev.isoDate || "";
-  document.getElementById("ev-location").value = ev.location;
-  document.getElementById("ev-capacity").value = ev.capacity;
-  document.getElementById("org-form-title").textContent = "Chỉnh sửa sự kiện";
-  document.getElementById("org-submit-btn").textContent = "Lưu & gửi duyệt";
-  document.getElementById("org-cancel-edit-btn").classList.remove("hidden");
-  document.getElementById("ev-name").focus();
-}
-
-function toggleRegistrationState(eventId) {
-  const ev = appState.events.find((item) => item.id === eventId);
-  if (!ev) return;
-  ev.registrationOpen = !ev.registrationOpen;
-  addLog(`Ban tổ chức ${ev.registrationOpen ? "mở" : "đóng"} đăng ký "${ev.title}".`);
+  ev.closed = !ev.closed;
+  addLog(`${ev.closed ? "Đóng" : "Mở"} đăng ký sự kiện "${ev.title}".`);
   saveState();
   renderAll();
-  showToast(ev.registrationOpen ? "Đã mở đăng ký." : "Đã đóng đăng ký.");
-}
-
-function syncAttendeeEventSelect() {
-  const select = document.getElementById("attendee-event-select");
-  if (!select) return;
-  select.innerHTML = appState.events
-    .map(
-      (ev) =>
-        `<option value="${ev.id}">${escapeHtml(ev.title)} (${escapeHtml(ev.dateShort)})</option>`
-    )
-    .join("");
-  if (selectedOrganizerEventId) {
-    select.value = String(selectedOrganizerEventId);
-  }
 }
 
 function openAttendeesPanel(eventId) {
-  const targetId = Number(eventId || selectedOrganizerEventId || appState.events[0]?.id || 0);
-  if (!targetId) return;
-  selectedOrganizerEventId = targetId;
-
-  const ev = appState.events.find((item) => item.id === targetId);
+  selectedOrganizerEventId = eventId;
+  const ev = appState.events.find((e) => e.id === eventId);
   if (!ev) return;
 
   const panel = document.getElementById("attendees-panel");
-  if (!panel) return;
-
-  syncAttendeeEventSelect();
-
-  const eventRegs = appState.registrations.filter((r) => r.eventId === targetId);
-  const checkedInTotal = eventRegs.filter((r) => r.checkedIn).length;
-
-  document.getElementById("attendees-panel-title").textContent =
-    `Danh sách sinh viên đăng ký: ${ev.title}`;
-  document.getElementById("attendees-panel-meta").textContent =
-    `${ev.dateShort} · ${ev.location} · Đã đăng ký: ${ev.registered}/${ev.capacity} · Đã check-in: ${checkedInTotal}/${eventRegs.length}`;
-
-  const q = (document.getElementById("attendee-search-input")?.value || "").trim().toLowerCase();
-  const statusMode = document.getElementById("attendee-filter-select")?.value || "ALL";
-
-  const rows = eventRegs.filter((r) => {
-    const matchStatus =
-      statusMode === "ALL" ||
-      (statusMode === "CHECKED_IN" && r.checkedIn) ||
-      (statusMode === "NOT_CHECKED_IN" && !r.checkedIn);
-    const matchText =
-      !q ||
-      r.studentCode.toLowerCase().includes(q) ||
-      (r.studentName || "").toLowerCase().includes(q) ||
-      (r.studentClass || "").toLowerCase().includes(q) ||
-      r.ticketCode.toLowerCase().includes(q);
-    return matchStatus && matchText;
-  });
-
-  const tbody = document.getElementById("attendees-tbody");
-  if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-note">Sự kiện này chưa có sinh viên đăng ký hoặc không khớp bộ lọc.</td></tr>`;
-  } else {
-    tbody.innerHTML = rows
-      .map(
-        (r, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${escapeHtml(r.studentCode)}</td>
-          <td>${escapeHtml(r.studentName || "Sinh viên HPU")}</td>
-          <td>${escapeHtml(r.studentClass || "CN2301")}</td>
-          <td>${escapeHtml(r.ticketCode)}</td>
-          <td>
-            <span class="status-badge ${r.checkedIn ? "status-approved" : "status-pending"}">
-              ${r.checkedIn ? "Đã check-in" : "Chưa check-in"}
-            </span>
-          </td>
-          <td>
-            <button type="button" class="btn-outline btn-sm" onclick="toggleAttendeeCheckin('${escapeHtml(r.ticketCode)}')">
-              ${r.checkedIn ? "Bỏ check-in" : "Check-in"}
-            </button>
-          </td>
-        </tr>
-      `
-      )
+  const select = document.getElementById("attendee-event-select");
+  if (select) {
+    select.innerHTML = appState.events
+      .map((item) => `<option value="${item.id}" ${item.id === eventId ? "selected" : ""}>${escapeHtml(item.title)}</option>`)
       .join("");
   }
 
-  panel.classList.remove("hidden");
+  document.getElementById("attendees-panel-title").textContent = `Danh sách đăng ký: ${ev.title}`;
+  document.getElementById("attendees-panel-meta").textContent =
+    `Ngày: ${formatShortDate(ev.date)} · Địa điểm: ${ev.location} · Đã ĐK: ${ev.registered}/${ev.capacity}`;
+
+  const q = (document.getElementById("attendee-search-input")?.value || "").trim().toLowerCase();
+  const filter = document.getElementById("attendee-filter-select")?.value || "ALL";
+
+  const rows = (ev.attendees || []).filter((a) => {
+    const matchText =
+      !q ||
+      a.studentCode.toLowerCase().includes(q) ||
+      a.name.toLowerCase().includes(q) ||
+      (a.className || "").toLowerCase().includes(q) ||
+      a.ticketCode.toLowerCase().includes(q);
+    const hasMark = Boolean(a.checkInAt || a.checkOutAt || a.checkedIn);
+    if (filter === "CHECKED_IN") return matchText && hasMark;
+    if (filter === "NOT_CHECKED_IN") return matchText && !hasMark;
+    return matchText;
+  });
+
+  const tbody = document.getElementById("attendees-tbody");
+  if (!tbody) return;
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="ticket-sub">Chưa có sinh viên phù hợp trong danh sách của sự kiện này.</td></tr>`;
+  } else {
+    tbody.innerHTML = rows
+      .map((a, idx) => {
+        const st = getAttendanceStatusInfo(a);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(a.studentCode)}</td>
+            <td>${escapeHtml(a.name)}</td>
+            <td>${escapeHtml(a.className || "-")}</td>
+            <td><strong>${escapeHtml(a.ticketCode)}</strong></td>
+            <td>Vào: ${escapeHtml(a.checkInAt || "--:--")} · Hoàn thành: ${escapeHtml(a.checkOutAt || "--:--")}</td>
+            <td><span class="status-badge ${st.cls}">${escapeHtml(st.text)}</span></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-outline btn-sm" data-mark-in="${escapeHtml(a.ticketCode)}">Vào</button>
+                <button type="button" class="btn-navy btn-sm" data-mark-out="${escapeHtml(a.ticketCode)}">Hoàn thành</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  tbody.querySelectorAll("[data-mark-in]").forEach((btn) => {
+    btn.addEventListener("click", () => processAttendance(btn.dataset.markIn, "IN"));
+  });
+  tbody.querySelectorAll("[data-mark-out]").forEach((btn) => {
+    btn.addEventListener("click", () => processAttendance(btn.dataset.markOut, "OUT"));
+  });
+
+  panel?.classList.remove("hidden");
 }
 
 document.getElementById("attendee-event-select")?.addEventListener("change", (e) => {
@@ -1060,292 +1131,209 @@ document.getElementById("attendee-filter-select")?.addEventListener("change", ()
   if (selectedOrganizerEventId) openAttendeesPanel(selectedOrganizerEventId);
 });
 
+document.getElementById("close-attendees-btn")?.addEventListener("click", () => {
+  selectedOrganizerEventId = null;
+  document.getElementById("attendees-panel")?.classList.add("hidden");
+});
+
 document.getElementById("quick-add-attendee-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   if (!selectedOrganizerEventId) return;
   const ev = appState.events.find((item) => item.id === selectedOrganizerEventId);
   if (!ev) return;
 
-  const code = document.getElementById("quick-msv-input").value.trim();
-  const name = document.getElementById("quick-name-input").value.trim();
-  const studentClass = document.getElementById("quick-class-input")?.value.trim() || "CN2301";
-  if (!code || !name) return;
+  const studentCode = document.getElementById("quick-msv-input")?.value.trim() || "";
+  const name = document.getElementById("quick-name-input")?.value.trim() || "";
+  const className = document.getElementById("quick-class-input")?.value.trim() || "";
+  if (!studentCode || !name || !className) return;
 
-  const existed = appState.registrations.some(
-    (r) => r.eventId === ev.id && r.studentCode === code
-  );
-  if (existed) {
-    showToast(`MSV ${code} đã có trong danh sách sự kiện này.`);
+  ev.attendees = ev.attendees || [];
+  if (ev.attendees.some((a) => a.studentCode.toLowerCase() === studentCode.toLowerCase())) {
+    showToast("Sinh viên này đã có trong sự kiện.");
     return;
   }
 
+  const ticketCode = buildTicketCode(ev, studentCode);
+  ev.attendees.push({
+    studentCode,
+    name,
+    className,
+    ticketCode,
+    checkedIn: false,
+    checkInAt: "",
+    checkOutAt: ""
+  });
+  ev.registered += 1;
   appState.registrations.push({
     eventId: ev.id,
-    studentCode: code,
-    studentName: name,
-    studentClass,
-    ticketCode: `${buildTicketCode(ev)}-${code.slice(-4)}`,
-    checkedIn: false
+    studentCode,
+    ticketCode,
+    checkedIn: false,
+    checkInAt: "",
+    checkOutAt: ""
   });
-  if (ev.registered < ev.capacity) ev.registered += 1;
 
-  addLog(`Thêm sinh viên ${name} (${code}, lớp ${studentClass}) vào sự kiện "${ev.title}".`);
+  addLog(`Thêm SV ${studentCode} (${name}) vào "${ev.title}" — mã QR: ${ticketCode}.`);
   saveState();
   e.target.reset();
   renderAll();
   openAttendeesPanel(ev.id);
-  showToast(`Đã thêm ${name} vào danh sách sự kiện "${ev.title}".`);
+  showToast(`Đã thêm sinh viên! Mã QR: ${ticketCode}`);
 });
 
-function toggleAttendeeCheckin(ticketCode) {
-  const reg = appState.registrations.find((r) => r.ticketCode === ticketCode);
-  if (!reg) return;
-  reg.checkedIn = !reg.checkedIn;
-  saveState();
-  renderAll();
-  if (selectedOrganizerEventId) openAttendeesPanel(selectedOrganizerEventId);
-}
-
-document.getElementById("close-attendees-btn")?.addEventListener("click", () => {
-  selectedOrganizerEventId = null;
-  document.getElementById("attendees-panel").classList.add("hidden");
-});
-
-function parseDateParts(isoDate) {
-  if (!isoDate) {
-    return { day: "30", month: "Th12", dateShort: "30/12" };
-  }
-  const [, m, d] = isoDate.split("-");
-  return {
-    day: d || "01",
-    month: `Th${m || "12"}`,
-    dateShort: `${d || "01"}/${m || "12"}`
-  };
-}
-
-function renderOrganizerTable() {
-  const tbody = document.getElementById("organizer-events-tbody");
-  if (!tbody) return;
-
-  const kpiTotal = document.getElementById("org-kpi-total");
-  const kpiPending = document.getElementById("org-kpi-pending");
-  const kpiReg = document.getElementById("org-kpi-reg");
-  if (kpiTotal) kpiTotal.textContent = appState.events.length;
-  if (kpiPending) kpiPending.textContent = appState.events.filter((e) => e.status === "Chờ duyệt").length;
-  if (kpiReg) kpiReg.textContent = appState.events.reduce((sum, e) => sum + e.registered, 0);
-
-  tbody.innerHTML = appState.events
-    .map((ev) => {
-      let badgeClass = "status-approved";
-      if (ev.status === "Chờ duyệt") badgeClass = "status-pending";
-      if (ev.status === "Từ chối") badgeClass = "status-rejected";
-
-      const checkedCount = appState.registrations.filter(
-        (r) => r.eventId === ev.id && r.checkedIn
-      ).length;
-
-      const reasonHtml = ev.rejectReason
-        ? `<span class="reason-hint">Lý do: ${escapeHtml(ev.rejectReason)}</span>`
-        : "";
-
-      return `
-        <tr>
-          <td>
-            <strong>${escapeHtml(ev.title)}</strong>
-            ${reasonHtml}
-          </td>
-          <td>${escapeHtml(ev.dateShort)}</td>
-          <td>${escapeHtml(ev.location)}</td>
-          <td>${ev.registered}/${ev.capacity}</td>
-          <td>${checkedCount}</td>
-          <td><span class="status-badge ${badgeClass}">${escapeHtml(ev.status)}</span></td>
-          <td>
-            <div class="row-actions">
-              <button type="button" class="btn-outline btn-sm" onclick="startEditEvent(${ev.id})">Sửa</button>
-              <button type="button" class="btn-outline btn-sm" onclick="toggleRegistrationState(${ev.id})">
-                ${ev.registrationOpen ? "Đóng ĐK" : "Mở ĐK"}
-              </button>
-              <button type="button" class="btn-navy btn-sm" onclick="openAttendeesPanel(${ev.id})">DS</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
-}
-
-// ==================== 3. DASHBOARD QUẢN TRỊ ====================
+/* ==================== DASHBOARD QUẢN TRỊ ==================== */
 function renderAdminDashboard() {
-  const approvedEl = document.getElementById("kpi-approved");
-  if (!approvedEl) return;
+  const approved = appState.events.filter((e) => e.status === "APPROVED").length;
+  const pendingEvents = appState.events.filter((e) => e.status === "PENDING");
+  const totalReg = appState.events.reduce((s, e) => s + e.registered, 0);
+  const totalChecked = appState.events.reduce((s, e) => s + (e.checkedIn || 0), 0);
+  const rate = totalReg > 0 ? Math.min(100, Math.round((totalChecked / totalReg) * 100)) : 0;
 
-  const approvedCount = appState.events.filter((e) => e.status === "Đã duyệt").length;
-  const pendingEvents = appState.events.filter((e) => e.status === "Chờ duyệt");
-  const totalRegistered = appState.events.reduce((sum, e) => sum + e.registered, 0);
-
-  const totalRegs = appState.registrations.length;
-  const checkedInRegs = appState.registrations.filter((r) => r.checkedIn).length;
-  const rateText = totalRegs > 0 ? `${Math.round((checkedInRegs / totalRegs) * 100)}%` : "0%";
-
-  approvedEl.textContent = approvedCount;
+  document.getElementById("kpi-approved").textContent = approved;
   document.getElementById("kpi-pending").textContent = pendingEvents.length;
-  document.getElementById("kpi-registered").textContent = totalRegistered;
-  document.getElementById("kpi-checkin-rate").textContent = rateText;
+  document.getElementById("kpi-registered").textContent = totalReg;
+  document.getElementById("kpi-checkin-rate").textContent = `${rate}%`;
 
-  const pendingContainer = document.getElementById("pending-events-list");
-  if (pendingEvents.length === 0) {
-    pendingContainer.innerHTML = `<p class="empty-note">Hiện không có sự kiện nào đang chờ duyệt.</p>`;
-  } else {
-    pendingContainer.innerHTML = pendingEvents
-      .map(
-        (ev) => `
-        <div class="pending-item">
-          <div>
-            <div class="pending-title">${escapeHtml(ev.title)}</div>
-            <div class="pending-meta">${escapeHtml(ev.category)} · ${escapeHtml(ev.dateShort)} · ${escapeHtml(ev.location)} · ${ev.capacity} chỗ</div>
-          </div>
-          <div class="pending-actions">
-            <button type="button" class="btn-navy" onclick="reviewEvent(${ev.id}, 'Đã duyệt')">Duyệt</button>
-            <button type="button" class="btn-reject" onclick="reviewEvent(${ev.id}, 'Từ chối')">Từ chối</button>
-          </div>
-        </div>
-      `
-      )
+  const pendingBox = document.getElementById("pending-events-list");
+  if (pendingBox) {
+    if (!pendingEvents.length) {
+      pendingBox.innerHTML = `<p class="card-sub">Không có sự kiện nào đang chờ duyệt.</p>`;
+    } else {
+      pendingBox.innerHTML = pendingEvents
+        .map(
+          (ev) => `
+            <div class="pending-item">
+              <div>
+                <strong>${escapeHtml(ev.title)}</strong>
+                <div class="ticket-sub">${escapeHtml(ev.category)} · ${escapeHtml(formatShortDate(ev.date))} · ${escapeHtml(ev.location)} · ${ev.capacity} chỗ</div>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn-navy btn-sm" data-approve-ev="${ev.id}">Duyệt</button>
+                <button type="button" class="btn-outline btn-sm" data-reject-ev="${ev.id}">Từ chối</button>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+
+      pendingBox.querySelectorAll("[data-approve-ev]").forEach((btn) => {
+        btn.addEventListener("click", () => decideEvent(Number(btn.dataset.approveEv), "APPROVED"));
+      });
+      pendingBox.querySelectorAll("[data-reject-ev]").forEach((btn) => {
+        btn.addEventListener("click", () => decideEvent(Number(btn.dataset.rejectEv), "REJECTED"));
+      });
+    }
+  }
+
+  const catStats = document.getElementById("category-stats-list");
+  if (catStats) {
+    catStats.innerHTML = appState.categories
+      .map((cat) => {
+        const sum = appState.events.filter((e) => e.category === cat).reduce((acc, e) => acc + e.registered, 0);
+        return `<div class="pending-item"><span>${escapeHtml(cat)}</span><strong>${sum} lượt</strong></div>`;
+      })
       .join("");
   }
 
-  const totalsByCategory = {};
-  appState.categories.forEach((cat) => (totalsByCategory[cat] = 0));
-  appState.events.forEach((ev) => {
-    if (totalsByCategory[ev.category] !== undefined) {
-      totalsByCategory[ev.category] += ev.registered;
-    }
-  });
-
-  const maxVal = Math.max(1, ...Object.values(totalsByCategory));
-  document.getElementById("category-stats-list").innerHTML = appState.categories
-    .map((cat) => {
-      const val = totalsByCategory[cat] || 0;
-      const widthPct = Math.round((val / maxVal) * 100);
-      return `
-        <div class="stat-row">
-          <span class="stat-name">${escapeHtml(cat)}</span>
-          <div class="stat-bar-track">
-            <div class="stat-bar-fill" style="width: ${widthPct}%;"></div>
-          </div>
-          <span class="stat-value">${val}</span>
-        </div>
-      `;
-    })
-    .join("");
-
-  document.getElementById("category-tags-list").innerHTML = appState.categories
-    .map((c) => `<span class="meta-tag">${escapeHtml(c)}</span>`)
-    .join("");
-
-  document.getElementById("location-tags-list").innerHTML = appState.locations
-    .map((l) => `<span class="meta-tag">${escapeHtml(l)}</span>`)
-    .join("");
-
-  document.getElementById("audit-log-list").innerHTML = appState.logs
-    .map(
-      (item) =>
-        `<div class="audit-item"><span class="audit-time">[${escapeHtml(item.time)}]</span>${escapeHtml(item.text)}</div>`
-    )
-    .join("");
-}
-
-function reviewEvent(eventId, newStatus) {
-  const ev = appState.events.find((item) => item.id === eventId);
-  if (!ev) return;
-
-  if (newStatus === "Từ chối") {
-    const reason = prompt(
-      `Nhập lý do từ chối sự kiện "${ev.title}":`,
-      "Cần bổ sung kế hoạch đảm bảo an ninh và nhân sự."
-    );
-    if (reason === null) return;
-    ev.rejectReason = reason.trim() || "Chưa đạt yêu cầu phê duyệt.";
-  } else {
-    ev.rejectReason = "";
+  const catTags = document.getElementById("category-tags-list");
+  if (catTags) {
+    catTags.innerHTML = appState.categories
+      .map(
+        (c, i) => `<span class="tag-chip">${escapeHtml(c)} <button type="button" data-del-cat="${i}">×</button></span>`
+      )
+      .join("");
+    catTags.querySelectorAll("[data-del-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.categories.splice(Number(btn.dataset.delCat), 1);
+        saveState();
+        renderAll();
+      });
+    });
   }
 
-  ev.status = newStatus;
-  addLog(`Quản trị ${newStatus.toLowerCase()} sự kiện "${ev.title}".`);
+  const locTags = document.getElementById("location-tags-list");
+  if (locTags) {
+    locTags.innerHTML = appState.locations
+      .map(
+        (l, i) => `<span class="tag-chip">${escapeHtml(l)} <button type="button" data-del-loc="${i}">×</button></span>`
+      )
+      .join("");
+    locTags.querySelectorAll("[data-del-loc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.locations.splice(Number(btn.dataset.delLoc), 1);
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  const logList = document.getElementById("audit-log-list");
+  if (logList) {
+    logList.innerHTML = appState.logs
+      .map((item) => `<div class="audit-item"><span>${escapeHtml(item.text)}</span><span class="ticket-sub">${escapeHtml(item.time)}</span></div>`)
+      .join("");
+  }
+}
+
+function decideEvent(eventId, status) {
+  const ev = appState.events.find((e) => e.id === eventId);
+  if (!ev) return;
+  ev.status = status;
+  addLog(`${status === "APPROVED" ? "Duyệt" : "Từ chối"} sự kiện "${ev.title}".`);
   saveState();
   renderAll();
-  showToast(`Đã ${newStatus.toLowerCase()} sự kiện.`);
+  showToast(status === "APPROVED" ? "Đã duyệt sự kiện." : "Đã từ chối sự kiện.");
 }
 
 document.getElementById("add-category-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const input = document.getElementById("new-category-input");
-  const val = input.value.trim();
-  if (!val) return;
-  if (!appState.categories.includes(val)) {
-    appState.categories.push(val);
-    addLog(`Quản trị thêm loại sự kiện "${val}".`);
-    saveState();
-    renderAll();
-    showToast(`Đã thêm loại "${val}".`);
-  }
+  const val = input?.value.trim() || "";
+  if (!val || appState.categories.includes(val)) return;
+  appState.categories.push(val);
   input.value = "";
+  saveState();
+  renderAll();
 });
 
 document.getElementById("add-location-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   const input = document.getElementById("new-location-input");
-  const val = input.value.trim();
-  if (!val) return;
-  if (!appState.locations.includes(val)) {
-    appState.locations.push(val);
-    addLog(`Quản trị thêm địa điểm "${val}".`);
-    saveState();
-    renderAll();
-    showToast(`Đã thêm địa điểm "${val}".`);
-  }
+  const val = input?.value.trim() || "";
+  if (!val || appState.locations.includes(val)) return;
+  appState.locations.push(val);
   input.value = "";
+  saveState();
+  renderAll();
 });
 
-// ==================== XUẤT CSV ====================
+/* ==================== XUẤT CSV ==================== */
 function exportEventsCsv(filename) {
-  let csv = "\uFEFFID,Sự kiện,Loại,Ngày,Địa điểm,Đăng ký,Sức chứa,Trạng thái\n";
-  appState.events.forEach((ev) => {
-    csv += `${ev.id},"${ev.title.replaceAll('"', '""')}","${ev.category}","${ev.dateShort}","${ev.location.replaceAll('"', '""')}",${ev.registered},${ev.capacity},"${ev.status}"\n`;
+  const rows = [["ID", "Ten su kien", "Loai", "Ngay", "Dia diem", "Da dang ky", "Suc chua", "Trang thai"]];
+  appState.events.forEach((e) => {
+    rows.push([e.id, e.title, e.category, e.date, e.location, e.registered, e.capacity, e.status]);
   });
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = filename;
-  link.click();
-  showToast("Đã xuất file CSV.");
+  const csvContent = "\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
-document.getElementById("export-org-csv-btn")?.addEventListener("click", () => {
-  exportEventsCsv("HPU_Su_kien_don_vi.csv");
-});
+document.getElementById("export-org-csv-btn")?.addEventListener("click", () => exportEventsCsv("su-kien-btc.csv"));
+document.getElementById("export-admin-csv-btn")?.addEventListener("click", () => exportEventsCsv("bao-cao-su-kien-hpu.csv"));
 
-document.getElementById("export-admin-csv-btn")?.addEventListener("click", () => {
-  exportEventsCsv("HPU_Bao_cao_quan_tri.csv");
-});
-
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+/* ==================== RENDER TỔNG ==================== */
+document.getElementById("search-input")?.addEventListener("input", renderStudentDashboard);
+document.getElementById("student-status-filter")?.addEventListener("change", renderStudentDashboard);
 
 function renderAll() {
-  renderCategoryPills();
-  syncOrganizerSelects();
-  renderStudentEvents();
-  renderMyTickets();
-  renderOrganizerTable();
+  renderStudentDashboard();
+  renderOrganizerDashboard();
   renderAdminDashboard();
 }
 
-syncScreenBySession();
-renderAll();
+updateAuthScreen();
