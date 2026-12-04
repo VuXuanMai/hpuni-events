@@ -744,3 +744,165 @@ body {
     grid-column: span 1;
   }
 }
+@media (min-width: 992px) {
+  #dashboard-organizer .organizer-main-grid {
+    display: grid;
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+}
+
+#dashboard-organizer .organizer-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+#dashboard-organizer .event-sub-meta {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+#dashboard-organizer .organizer-main-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  #dashboard-organizer .organizer-main-grid {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  }
+}
+
+#dashboard-organizer .organizer-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+#dashboard-organizer .event-sub-meta {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+#notify-students-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  align-items: end;
+}
+
+#notify-students-form .field-group,
+#notify-students-form .field-name {
+  min-width: 0;
+  width: 100%;
+}
+
+#notify-students-form select,
+#notify-students-form input[type="text"] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+#notify-students-form .form-actions {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 767px) {
+  #notify-students-form {
+    grid-template-columns: 1fr;
+  }
+}
+#dashboard-organizer .create-card {
+  padding: 22px;
+}
+
+#dashboard-organizer .create-card h2 {
+  margin-bottom: 14px;
+  font-size: 18px;
+}
+
+#dashboard-organizer #create-event-form.create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  align-items: end;
+}
+
+#dashboard-organizer #create-event-form .field-name {
+  grid-column: 1 / -1;
+}
+
+#dashboard-organizer #create-event-form .field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+#dashboard-organizer #create-event-form label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+#dashboard-organizer #create-event-form input,
+#dashboard-organizer #create-event-form select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#dashboard-organizer #create-event-form input:focus,
+#dashboard-organizer #create-event-form select:focus {
+  outline: none;
+  border-color: #1e3a8a;
+  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+}
+
+#dashboard-organizer #create-event-form .form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+#dashboard-organizer #create-event-form .form-actions .btn-yellow {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+@media (max-width: 540px) {
+  #dashboard-organizer #create-event-form.create-form {
+    grid-template-columns: 1fr;
+  }
+}
+#dashboard-organizer #student-notifications-card,
+#dashboard-admin #student-notifications-card {
+  display: none !important;
+}
+
+#dashboard-student.hidden #student-notifications-card {
+  display: none !important;
+}

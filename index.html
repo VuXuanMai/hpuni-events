@@ -205,7 +205,7 @@
 
         <div class="events-grid" id="student-events-grid"></div>
 
-        <div class="card my-tickets-card">
+       <div class="card my-tickets-card">
           <div class="card-header-flex">
             <div>
               <h2>Vé QR của tôi theo sự kiện</h2>
@@ -214,8 +214,18 @@
           </div>
           <div id="my-tickets-list" class="tickets-list"></div>
         </div>
-      </section>
 
+        <div class="card" id="student-notifications-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Thông báo từ Ban tổ chức</h2>
+              <p class="card-sub">Các cập nhật mới nhất về lịch trình, phòng học và sự kiện bạn đã đăng ký.</p>
+            </div>
+            <span class="status-badge status-info" id="stu-notif-count">0 thông báo</span>
+          </div>
+          <div id="student-notifications-list" class="audit-list"></div>
+        </div>
+      </section>
       <!-- 2. DASHBOARD BAN TỔ CHỨC -->
       <section id="dashboard-organizer" class="role-dashboard hidden">
         <div class="page-head-row">
@@ -244,60 +254,62 @@
           </div>
         </div>
 
-        <div class="card create-card">
-          <h2 id="org-form-title">Tạo sự kiện mới</h2>
-          <form id="create-event-form" class="create-form">
-            <input type="hidden" id="ev-edit-id" />
+        <div class="organizer-main-grid">
+          <div class="card create-card">
+            <h2 id="org-form-title">Tạo sự kiện mới</h2>
+            <form id="create-event-form" class="create-form">
+              <input type="hidden" id="ev-edit-id" />
 
-            <div class="field-group field-name">
-              <label for="ev-name">Tên sự kiện</label>
-              <input type="text" id="ev-name" placeholder="Nhập tên sự kiện..." required />
+              <div class="field-group field-name">
+                <label for="ev-name">Tên sự kiện</label>
+                <input type="text" id="ev-name" placeholder="Nhập tên sự kiện..." required />
+              </div>
+
+              <div class="field-group">
+                <label for="ev-category">Loại</label>
+                <select id="ev-category"></select>
+              </div>
+
+              <div class="field-group">
+                <label for="ev-date">Ngày diễn ra</label>
+                <input type="date" id="ev-date" required />
+              </div>
+
+              <div class="field-group">
+                <label for="ev-location">Địa điểm</label>
+                <select id="ev-location"></select>
+              </div>
+
+              <div class="field-group field-capacity">
+                <label for="ev-capacity">Số chỗ</label>
+                <input type="number" id="ev-capacity" value="100" min="1" required />
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-yellow" id="org-submit-btn">Gửi duyệt</button>
+                <button type="button" class="btn-outline hidden" id="org-cancel-edit-btn">Hủy sửa</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Sự kiện đã tạo</h2>
+            <div class="table-scroll">
+              <table class="org-table">
+                <thead>
+                  <tr>
+                    <th>Sự kiện</th>
+                    <th>Ngày</th>
+                    <th>Địa điểm</th>
+                    <th>Đăng ký</th>
+                    <th>Điểm danh</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="organizer-events-tbody"></tbody>
+              </table>
             </div>
-
-            <div class="field-group">
-              <label for="ev-category">Loại</label>
-              <select id="ev-category"></select>
-            </div>
-
-            <div class="field-group">
-              <label for="ev-date">Ngày diễn ra</label>
-              <input type="date" id="ev-date" required />
-            </div>
-
-            <div class="field-group">
-              <label for="ev-location">Địa điểm</label>
-              <select id="ev-location"></select>
-            </div>
-
-            <div class="field-group field-capacity">
-              <label for="ev-capacity">Số chỗ</label>
-              <input type="number" id="ev-capacity" value="100" min="1" required />
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn-yellow" id="org-submit-btn">Gửi duyệt</button>
-              <button type="button" class="btn-outline hidden" id="org-cancel-edit-btn">Hủy sửa</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Sự kiện đã tạo</h2>
-          <div class="table-scroll">
-            <table class="org-table">
-              <thead>
-                <tr>
-                  <th>Sự kiện</th>
-                  <th>Ngày</th>
-                  <th>Địa điểm</th>
-                  <th>Đăng ký</th>
-                  <th>Điểm danh</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody id="organizer-events-tbody"></tbody>
-            </table>
           </div>
         </div>
 
@@ -349,6 +361,84 @@
                 </tr>
               </thead>
               <tbody id="attendees-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GỬI THÔNG BÁO TỚI SINH VIÊN -->
+        <div class="card">
+          <h2>Gửi thông báo tới sinh viên</h2>
+          <p class="card-sub">Gửi thông báo cập nhật nhanh đến sinh viên đã đăng ký sự kiện hoặc tất cả sinh viên.</p>
+
+          <form id="notify-students-form" class="create-form">
+            <div class="field-group">
+              <label for="notify-scope-select">Phạm vi người nhận</label>
+              <select id="notify-scope-select" class="mini-select">
+                <option value="ALL">Tất cả sinh viên</option>
+                <option value="EVENT">Theo sự kiện cụ thể</option>
+              </select>
+            </div>
+
+            <div class="field-group" id="notify-event-wrap">
+              <label for="notify-event-select">Sự kiện</label>
+              <select id="notify-event-select" class="mini-select"></select>
+            </div>
+
+            <div class="field-group field-name">
+              <label for="notify-title-input">Tiêu đề thông báo</label>
+              <input
+                type="text"
+                id="notify-title-input"
+                placeholder="Ví dụ: Đổi phòng học / Nhắc mang laptop"
+                required
+              />
+            </div>
+
+            <div class="field-group field-name">
+              <label for="notify-content-input">Nội dung thông báo</label>
+              <input
+                type="text"
+                id="notify-content-input"
+                placeholder="Nhập nội dung thông báo gửi tới sinh viên..."
+                required
+              />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-navy">Gửi thông báo</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TỔNG HỢP ĐIỂM RÈN LUYỆN & GIỜ CTXH -->
+        <div class="card">
+          <h2>Tổng hợp Điểm rèn luyện &amp; Giờ CTXH</h2>
+          <p class="card-sub">Tự động tính từ danh sách sinh viên đã điểm danh hợp lệ.</p>
+
+          <div class="toolbar-filters">
+            <select id="filter-class-export" class="mini-select" aria-label="Lọc theo lớp hoặc khoa">
+              <option value="ALL">Tất cả các lớp / khoa</option>
+            </select>
+            <div class="row-actions">
+              <button type="button" class="btn-outline btn-sm" id="export-ctsv-csv-btn">Xuất DS Phòng CTSV (.csv)</button>
+              <button type="button" class="btn-outline btn-sm" id="export-advisor-csv-btn">Xuất DS Cố vấn học tập (.csv)</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="org-table">
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Mã SV</th>
+                  <th>Họ và tên</th>
+                  <th>Lớp</th>
+                  <th>Số sự kiện tham gia</th>
+                  <th>Tổng điểm rèn luyện</th>
+                  <th>Tổng giờ CTXH</th>
+                </tr>
+              </thead>
+              <tbody id="drl-ctxh-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -470,6 +560,24 @@
       <div id="scanner-quick-tickets" class="quick-tickets"></div>
 
       <button type="button" class="btn-navy btn-full" id="submit-checkin-btn">Xác nhận điểm danh</button>
+    </div>
+  </div>
+<!-- MODAL CHI TIẾT SỰ KIỆN SINH VIÊN -->
+  <div id="event-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="close-event-detail-modal" aria-label="Đóng">×</button>
+      <span class="modal-tag" id="detail-event-category">Sự kiện</span>
+      <h3 id="detail-event-title">Tên sự kiện</h3>
+      <p class="modal-meta" id="detail-event-meta"></p>
+      <p class="modal-meta" id="detail-event-capacity"></p>
+      <p class="modal-meta" id="detail-event-rewards"></p>
+      <div id="detail-event-program" style="margin-top: 12px; padding: 12px 14px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 14px; color: #334155; line-height: 1.55;">
+        <div style="font-weight: 600; color: #0f172a; margin-bottom: 6px;">Giới thiệu &amp; Nội dung chương trình</div>
+        <p id="detail-event-desc" style="margin: 0 0 8px 0;"></p>
+        <ul id="detail-event-agenda" style="margin: 0; padding-left: 18px;"></ul>
+      </div>
+
+      <div class="row-actions" id="detail-event-actions" style="margin-top: 16px; justify-content: flex-end;"></div>
     </div>
   </div>
 
