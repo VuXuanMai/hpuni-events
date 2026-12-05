@@ -5646,6 +5646,10 @@ function renderAll() {
 (function () {
   const CERT_STORAGE_KEY = "hpu_event_certificates_v1";
 
+  // Dùng file logo.jpg nằm cùng thư mục dự án (nếu nằm thư mục con thì sửa thành "./images/logo.jpg"...)
+  const CERT_LOGO_URL = "./logo.jpg";
+  const CERT_STAMP_URL = "";
+
   function getCertStore() {
     try {
       const raw = localStorage.getItem(CERT_STORAGE_KEY);
@@ -5752,6 +5756,7 @@ function renderAll() {
         ctxh: pts.ctxh,
         pointsLabel: pts.label,
         issuer: "HPUni",
+        signerName: "ThS. Nguyễn Hà An",
         status: "Hợp lệ"
       };
 
@@ -5777,6 +5782,307 @@ function renderAll() {
     return allCerts;
   }
 
+  function ensureCertPrintStyles() {
+    if (document.getElementById("hpu-cert-formal-styles")) return;
+    const style = document.createElement("style");
+    style.id = "hpu-cert-formal-styles";
+    style.textContent = `
+      .hpu-cert-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: rgba(15, 23, 42, 0.58);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow-y: auto;
+      }
+      .hpu-cert-sheet {
+        width: 100%;
+        max-width: 720px;
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 18px 20px 20px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+        color: #0f172a;
+        position: relative;
+      }
+      .hpu-cert-topbar {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .hpu-cert-verified-pill {
+        background: #dcfce7;
+        color: #166534;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 999px;
+      }
+      .hpu-cert-x-btn {
+        border: none;
+        background: transparent;
+        font-size: 20px;
+        line-height: 1;
+        color: #475569;
+        cursor: pointer;
+        padding: 2px 6px;
+      }
+      .hpu-cert-outer-frame {
+        border: 3px solid #0b4f6c;
+        padding: 5px;
+        background: linear-gradient(180deg, #fffdf7 0%, #ffffff 45%, #f8fafc 100%);
+      }
+      .hpu-cert-inner-frame {
+        border: 1.5px solid #d4af37;
+        padding: 18px 24px 22px;
+        text-align: center;
+      }
+      .hpu-cert-emblem {
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 8px;
+        border-radius: 50%;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        border: 2px solid #0284c7;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+      }
+      .hpu-cert-emblem img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.16);
+      }
+      .hpu-cert-school {
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #0f172a;
+        text-transform: uppercase;
+      }
+      .hpu-cert-faculty {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1e3a8a;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+      .hpu-cert-main-title {
+        font-size: 32px;
+        font-weight: 900;
+        color: #c8961e;
+        letter-spacing: 0.03em;
+        margin: 12px 0 4px;
+        line-height: 1.15;
+      }
+      .hpu-cert-subtitle {
+        font-size: 14px;
+        color: #334155;
+        margin-bottom: 6px;
+      }
+      .hpu-cert-student-name {
+        font-size: 30px;
+        font-weight: 800;
+        color: #0b2545;
+        margin: 2px 0 4px;
+        line-height: 1.2;
+      }
+      .hpu-cert-student-meta {
+        font-size: 13px;
+        color: #334155;
+        margin-bottom: 12px;
+      }
+      .hpu-cert-lead {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #1e293b;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .hpu-cert-event-name {
+        font-size: 20px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 4px 0 6px;
+        text-transform: uppercase;
+      }
+      .hpu-cert-event-meta {
+        font-size: 12.5px;
+        color: #334155;
+        margin-bottom: 18px;
+      }
+      .hpu-cert-footer-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: end;
+        gap: 18px;
+        margin-top: 8px;
+        text-align: center;
+      }
+      .hpu-cert-sign-box {
+        position: relative;
+        min-height: 105px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .hpu-cert-sign-role {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #0f172a;
+        text-transform: uppercase;
+      }
+      .hpu-cert-sign-sub {
+        font-size: 12px;
+        color: #475569;
+      }
+      .hpu-cert-stamp-img {
+        width: 82px;
+        height: 82px;
+        object-fit: contain;
+        margin: 2px auto;
+      }
+      .hpu-cert-signer-name {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .hpu-cert-qr-side {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 170px;
+      }
+      .hpu-cert-qr-box {
+        background: #ffffff;
+        padding: 4px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+      }
+      .hpu-cert-code-label {
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #334155;
+        letter-spacing: 0.03em;
+        margin-top: 6px;
+        text-transform: uppercase;
+      }
+      .hpu-cert-code-val {
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #0f172a;
+        font-family: monospace;
+        margin-top: 2px;
+      }
+      .hpu-cert-issue-note {
+        font-size: 11px;
+        color: #475569;
+        margin-top: 2px;
+      }
+      .hpu-cert-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .hpu-cert-btn-print {
+        padding: 9px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #1d4ed8;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .hpu-cert-btn-close {
+        padding: 9px 18px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #1e293b;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      @media (max-width: 600px) {
+        .hpu-cert-inner-frame { padding: 14px 12px 16px; }
+        .hpu-cert-main-title { font-size: 24px; }
+        .hpu-cert-student-name { font-size: 23px; }
+        .hpu-cert-footer-grid { grid-template-columns: 1fr; justify-items: center; }
+      }
+      @media print {
+        body * { visibility: hidden !important; }
+        #hpu-cert-detail-modal,
+        #hpu-cert-detail-modal * { visibility: visible !important; }
+        #hpu-cert-detail-modal {
+          position: static !important;
+          background: #fff !important;
+          padding: 0 !important;
+          display: block !important;
+        }
+        .hpu-cert-topbar,
+        .hpu-cert-actions { display: none !important; }
+        .hpu-cert-sheet {
+          box-shadow: none !important;
+          max-width: 100% !important;
+          padding: 0 !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function renderCertEmblemFallbackSvg() {
+    return `
+      <svg viewBox="0 0 64 64" width="54" height="54" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="23" fill="none" stroke="#eab308" stroke-width="1.5"/>
+        <path d="M16 28 L32 20 L48 28 L32 36 Z" fill="#1e3a8a"/>
+        <path d="M22 33 V41 C22 44 42 44 42 41 V33" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+        <text x="32" y="53" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e3a8a">HPU</text>
+      </svg>
+    `;
+  }
+
+  function renderCertEmblemHtml() {
+    if (!CERT_LOGO_URL) {
+      return renderCertEmblemFallbackSvg();
+    }
+    const safeUrl = escapeCertHtml(CERT_LOGO_URL);
+    return `
+      <img
+        src="${safeUrl}"
+        alt="Logo Trường Đại học Hải Phòng"
+        onerror="this.outerHTML='<svg viewBox=\\'0 0 64 64\\' width=\\'54\\' height=\\'54\\'><circle cx=\\'32\\' cy=\\'32\\' r=\\'29\\' fill=\\'#eff6ff\\' stroke=\\'#1d4ed8\\' stroke-width=\\'2.5\\'/><text x=\\'32\\' y=\\'36\\' text-anchor=\\'middle\\' font-size=\\'12\\' font-weight=\\'800\\' fill=\\'#1e3a8a\\'>HPU</text></svg>'"
+      />
+    `;
+  }
+
+  function renderCertStampHtml(cert) {
+    if (CERT_STAMP_URL) {
+      return `<img class="hpu-cert-stamp-img" src="${escapeCertHtml(CERT_STAMP_URL)}" alt="Dấu xác nhận" />`;
+    }
+    return `
+      <svg class="hpu-cert-stamp-img" viewBox="0 0 110 110" aria-hidden="true">
+        <circle cx="55" cy="55" r="46" fill="none" stroke="#dc2626" stroke-width="2.4" opacity="0.82"/>
+        <circle cx="55" cy="55" r="39" fill="none" stroke="#dc2626" stroke-width="1.1" opacity="0.82"/>
+        <text x="55" y="47" text-anchor="middle" font-size="8.5" font-weight="800" fill="#dc2626" opacity="0.85">ĐẠI HỌC HẢI PHÒNG</text>
+        <text x="55" y="60" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626" opacity="0.85">HPUNI EVENTS</text>
+        <text x="55" y="72" text-anchor="middle" font-size="7.5" font-weight="700" fill="#dc2626" opacity="0.85">XÁC NHẬN ĐIỆN TỬ</text>
+      </svg>
+    `;
+  }
+
   function renderCertQrBox(containerId, cert) {
     const box = document.getElementById(containerId);
     if (!box || !cert) return;
@@ -5785,9 +6091,9 @@ function renderAll() {
     if (typeof QRCode !== "undefined") {
       new QRCode(box, {
         text: payload,
-        width: 112,
-        height: 112,
-        colorDark: "#072c44",
+        width: 96,
+        height: 96,
+        colorDark: "#0f172a",
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M
       });
@@ -5797,6 +6103,7 @@ function renderAll() {
   }
 
   function openCertificateModal(certCode) {
+    ensureCertPrintStyles();
     const certs = syncAutoCertificates();
     const cert = certs.find(
       (c) => String(c.certCode || "").toLowerCase() === String(certCode || "").trim().toLowerCase()
@@ -5807,44 +6114,54 @@ function renderAll() {
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "hpu-cert-detail-modal";
-      modal.style.cssText =
-        "position:fixed; inset:0; z-index:10000; background:rgba(15,23,42,0.58); display:none; align-items:center; justify-content:center; padding:14px; overflow-y:auto;";
+      modal.className = "hpu-cert-modal-overlay";
 
       modal.innerHTML = `
-        <div id="hpu-cert-printable-card" style="width:100%; max-width:600px; background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%); border:2px solid #1e3a8a; border-radius:18px; padding:24px; box-shadow:0 24px 50px rgba(15,23,42,0.3); color:#0f172a;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid #e2e8f0; padding-bottom:14px; margin-bottom:16px;">
-            <div>
-              <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#1e3a8a;">HPUni · HPU EVENTS</div>
-              <h3 style="margin:4px 0 0 0; font-size:21px; font-weight:800; color:#0f172a;">GIẤY CHỨNG NHẬN THAM GIA SỰ KIỆN</h3>
+        <div class="hpu-cert-sheet" role="dialog" aria-modal="true">
+          <div class="hpu-cert-topbar">
+            <span class="hpu-cert-verified-pill">Đã xác thực</span>
+            <button type="button" id="hpu-cert-top-x" class="hpu-cert-x-btn" aria-label="Đóng">&times;</button>
+          </div>
+
+          <div class="hpu-cert-outer-frame">
+            <div class="hpu-cert-inner-frame">
+              <div class="hpu-cert-emblem">${renderCertEmblemHtml()}</div>
+              <div class="hpu-cert-school">TRƯỜNG ĐẠI HỌC HẢI PHÒNG</div>
+              <div class="hpu-cert-faculty">KHOA CÔNG NGHỆ THÔNG TIN</div>
+
+              <div class="hpu-cert-main-title">GIẤY CHỨNG NHẬN</div>
+              <div class="hpu-cert-subtitle">Chứng nhận sinh viên</div>
+
+              <div id="hpu-cert-modal-student" class="hpu-cert-student-name"></div>
+              <div id="hpu-cert-modal-student-meta" class="hpu-cert-student-meta"></div>
+
+              <div class="hpu-cert-lead">ĐÃ HOÀN THÀNH XUẤT SẮC SỰ KIỆN</div>
+              <div id="hpu-cert-modal-event" class="hpu-cert-event-name"></div>
+              <div id="hpu-cert-modal-event-meta" class="hpu-cert-event-meta"></div>
+
+              <div class="hpu-cert-footer-grid">
+                <div class="hpu-cert-sign-box">
+                  <div>
+                    <div class="hpu-cert-sign-role">BAN TỔ CHỨC</div>
+                    <div class="hpu-cert-sign-sub">Đại diện</div>
+                  </div>
+                  <div id="hpu-cert-modal-stamp"></div>
+                  <div id="hpu-cert-modal-signer" class="hpu-cert-signer-name"></div>
+                </div>
+
+                <div class="hpu-cert-qr-side">
+                  <div id="hpu-cert-modal-qr" class="hpu-cert-qr-box"></div>
+                  <div class="hpu-cert-code-label">MÃ XÁC THỰC TRA CỨU:</div>
+                  <div id="hpu-cert-modal-code" class="hpu-cert-code-val"></div>
+                  <div id="hpu-cert-modal-issued" class="hpu-cert-issue-note"></div>
+                </div>
+              </div>
             </div>
-            <span style="padding:5px 11px; border-radius:999px; font-size:12px; font-weight:700; background:#dcfce7; color:#166534; white-space:nowrap;">Đã xác thực</span>
           </div>
 
-          <div style="text-align:center; padding:10px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; margin-bottom:16px;">
-            <div style="font-size:12px; color:#475569;">Chứng nhận dành cho sinh viên</div>
-            <div id="hpu-cert-modal-student" style="font-size:20px; font-weight:800; color:#0f172a; margin-top:2px;"></div>
-            <div id="hpu-cert-modal-student-meta" style="font-size:13px; color:#334155; margin-top:2px;"></div>
-          </div>
-
-          <div style="margin-bottom:16px;">
-            <div style="font-size:12px; color:#64748b; margin-bottom:3px;">Đã hoàn thành tham gia sự kiện:</div>
-            <div id="hpu-cert-modal-event" style="font-size:17px; font-weight:700; color:#1e3a8a;"></div>
-            <div id="hpu-cert-modal-event-meta" style="font-size:13px; color:#475569; margin-top:4px;"></div>
-            <div id="hpu-cert-modal-points" style="font-size:13px; font-weight:600; color:#0f766e; margin-top:6px;"></div>
-          </div>
-
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; padding-top:14px; border-top:1px dashed #cbd5e1;">
-            <div>
-              <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; font-weight:700;">Mã xác thực tra cứu</div>
-              <div id="hpu-cert-modal-code" style="font-size:15px; font-weight:800; color:#0f172a; font-family:monospace; margin-top:2px;"></div>
-              <div id="hpu-cert-modal-issued" style="font-size:12px; color:#64748b; margin-top:4px;"></div>
-            </div>
-            <div id="hpu-cert-modal-qr" style="background:#fff; padding:6px; border:1px solid #e2e8f0; border-radius:10px;"></div>
-          </div>
-
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
-            <button type="button" id="hpu-cert-print-btn" style="padding:8px 14px; border:none; border-radius:9px; background:#1e3a8a; color:#fff; font-size:13px; font-weight:600; cursor:pointer;">In / Lưu PDF</button>
-            <button type="button" id="hpu-cert-close-btn" style="padding:8px 14px; border:1px solid #cbd5e1; border-radius:9px; background:#fff; color:#334155; font-size:13px; font-weight:600; cursor:pointer;">Đóng</button>
+          <div class="hpu-cert-actions">
+            <button type="button" id="hpu-cert-print-btn" class="hpu-cert-btn-print">In / Lưu PDF</button>
+            <button type="button" id="hpu-cert-close-btn" class="hpu-cert-btn-close">Đóng</button>
           </div>
         </div>
       `;
@@ -5853,25 +6170,31 @@ function renderAll() {
       modal.addEventListener("click", (e) => {
         if (e.target === modal) modal.style.display = "none";
       });
+      modal.querySelector("#hpu-cert-top-x").addEventListener("click", () => {
+        modal.style.display = "none";
+      });
       modal.querySelector("#hpu-cert-close-btn").addEventListener("click", () => {
         modal.style.display = "none";
       });
       modal.querySelector("#hpu-cert-print-btn").addEventListener("click", () => {
         window.print();
       });
+    } else {
+      const emblemBox = modal.querySelector(".hpu-cert-emblem");
+      if (emblemBox) emblemBox.innerHTML = renderCertEmblemHtml();
     }
 
     modal.querySelector("#hpu-cert-modal-student").textContent = cert.studentName;
     modal.querySelector("#hpu-cert-modal-student-meta").textContent =
-      `Mã sinh viên: ${cert.studentCode} · Lớp: ${cert.studentClass}`;
+      `Mã sinh viên: ${cert.studentCode} - Lớp: ${cert.studentClass}`;
     modal.querySelector("#hpu-cert-modal-event").textContent = cert.eventTitle;
     modal.querySelector("#hpu-cert-modal-event-meta").textContent =
-      `Loại: ${cert.eventCategory} · Thời gian: ${cert.eventDate} · Địa điểm: ${cert.eventLocation}`;
-    modal.querySelector("#hpu-cert-modal-points").textContent =
-      `Ghi nhận quy đổi: ${cert.pointsLabel}`;
+      `Loại: ${cert.eventCategory} - Thời gian: ${cert.eventDate} - Địa điểm: ${cert.eventLocation} - Ghi nhận quy đổi: ${cert.pointsLabel}`;
+    modal.querySelector("#hpu-cert-modal-stamp").innerHTML = renderCertStampHtml(cert);
+    modal.querySelector("#hpu-cert-modal-signer").textContent = cert.signerName || "ThS. Nguyễn Hà An";
     modal.querySelector("#hpu-cert-modal-code").textContent = cert.certCode;
     modal.querySelector("#hpu-cert-modal-issued").textContent =
-      `Ngày cấp: ${cert.issuedDate} · Đơn vị cấp: ${cert.issuer || "HPUni"}`;
+      `Ngày cấp: ${cert.issuedDate} - Đơn vị cấp: ${cert.issuer || "HPUni"}`;
 
     modal.style.display = "flex";
     renderCertQrBox("hpu-cert-modal-qr", cert);
@@ -8050,6 +8373,12 @@ function renderAll() {
     "Cách điểm danh QR"
   ];
 
+  // 1. Nếu có backend/proxy AI (VD: "/api/hpuni-chat") thì điền vào đây.
+  // 2. Hoặc nếu muốn gọi trực tiếp Gemini API từ trình duyệt khi test cá nhân, điền GEMINI_API_KEY (lưu ý: không để lộ key thật trên repo public).
+  const AI_CHAT_ENDPOINT = "";
+  const GEMINI_API_KEY = "";
+  const GEMINI_MODEL = "gemini-2.5-flash";
+
   function escapeChatHtml(v) {
     return String(v ?? "")
       .replace(/&/g, "&amp;")
@@ -8064,9 +8393,50 @@ function renderAll() {
       .replace(/\n/g, "<br>");
   }
 
+  function normalizeVn(str) {
+    return String(str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/[^a-z0-9+\-*/().=\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function getAppStateSafe() {
+    if (typeof appState !== "undefined" && appState) return appState;
+    if (window.appState) return window.appState;
+    try {
+      return JSON.parse(localStorage.getItem("hpu_app_state_v1") || "{}") || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   function getEventsList() {
-    const st = typeof appState !== "undefined" ? appState : window.appState || {};
+    const st = getAppStateSafe();
     return Array.isArray(st?.events) ? st.events : [];
+  }
+
+  function getStudentSummary() {
+    const st = getAppStateSafe();
+    const acc =
+      (typeof getCurrentStudentCode === "function" ? getCurrentStudentCode() : "") ||
+      st?.session?.account ||
+      "";
+    const regs = Array.isArray(st?.registrations)
+      ? st.registrations.filter((r) => String(r?.studentCode || "").trim() === String(acc).trim())
+      : [];
+    let certs = [];
+    try {
+      const raw = localStorage.getItem("hpu_event_certificates_v1");
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        certs = parsed.filter((c) => String(c?.studentCode || "").trim() === String(acc).trim());
+      }
+    } catch (_) {}
+    return { acc, regs, certs };
   }
 
   function formatEventItem(ev) {
@@ -8078,79 +8448,306 @@ function renderAll() {
     return `• **${title}** (${dateStr} – ${locStr}${capText})`;
   }
 
-  function buildBotReply(userText) {
-    const q = String(userText || "").trim().toLowerCase();
-    if (!q) {
-      return "Bạn hãy nhập câu hỏi về **sự kiện**, **điểm rèn luyện** hoặc **hướng dẫn đăng ký** nhé.";
+  function scoreEventMatch(ev, normQ) {
+    const title = ev?.title || ev?.name || "";
+    const cat = ev?.category || "";
+    const loc = ev?.location || ev?.venue || ev?.room || "";
+    const date = `${ev?.dateShort || ""} ${ev?.date || ""} ${ev?.isoDate || ""}`;
+    const desc = ev?.description || "";
+    const fullText = `${title} ${cat} ${loc} ${date} ${desc}`;
+    const normFull = normalizeVn(fullText);
+    const normTitle = normalizeVn(title);
+
+    const broadWords = new Set([
+      "su", "kien", "lich", "khi", "nao", "o", "dau", "sap", "toi", "moi",
+      "nhung", "cac", "cho", "minh", "hoi", "ve", "cua", "truong", "dai", "hoc",
+      "hai", "phong", "la", "gi", "bao", "nhieu", "co", "khong", "nao", "the",
+      "duoc", "thi", "vao", "ngay", "gio", "phong", "dia", "diem",
+      "thong", "tin", "chi", "tiet", "dep", "xau", "vui", "hay", "xinh", "gai", "cute",
+      "sao", "phai", "lam", "qua", "rat", "nhi", "a", "ha"
+    ]);
+
+    const tokens = normQ
+      .split(" ")
+      .filter((t) => t.length >= 2 && !broadWords.has(t));
+
+    let score = 0;
+    tokens.forEach((tok) => {
+      if (normTitle.includes(tok)) score += 5;
+      else if (normFull.includes(tok)) score += 2;
+    });
+
+    return score;
+  }
+
+  function tryEvaluateMath(raw) {
+    const expr = String(raw || "")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/,/g, ".")
+      .replace(/=\s*\??$/, "")
+      .trim();
+    if (!/^[0-9+\-*/().\s]+$/.test(expr) || !/[+\-*/]/.test(expr) || !/\d/.test(expr)) {
+      return null;
+    }
+    try {
+      const result = Function(`"use strict"; return (${expr});`)();
+      if (typeof result === "number" && Number.isFinite(result)) {
+        return `Kết quả của **${expr}** là **${result}**.`;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function extractSubjectFromQuestion(raw) {
+    const cleaned = String(raw || "")
+      .replace(/[?!.]+$/g, "")
+      .replace(
+        /\b(có\s+)?(xinh\s*gái|cute|đáng\s*yêu|dễ\s*thương|đẹp|xấu|vui|hay|giỏi|ngầu|xịn|ngon|tốt|ổn|được)\s*(không|chưa|nhỉ|ạ|hả|ha)?\s*$/i,
+        ""
+      )
+      .trim();
+    return cleaned || raw.trim();
+  }
+
+  function buildRandomConversationalReply(raw, nq) {
+    // 1. Câu hỏi tính chất/cảm nhận "[Chủ thể] ... không?"
+    const adjMatch = nq.match(
+      /^(.+?)\s+(?:co\s+)?(xinh gai|xinh|cute|dang yeu|de thuong|dep|vui|hay|gioi|ngau|xin|tot|on|ngon)(?:\s+khong|\s+chua|\s+nhi|\s+a|\s+ha)?$/
+    );
+    if (adjMatch) {
+      const subject = extractSubjectFromQuestion(raw);
+      const trait = adjMatch[2];
+      if (/xinh|cute|dang yeu|de thuong/.test(trait)) {
+        return `Nhắc tới **${subject}**, chắc hẳn có nét đáng yêu và tạo thiện cảm riêng rồi! Mỗi người một góc nhìn nhưng sự chân thành, tự nhiên luôn là điểm cộng lớn nhất.`;
+      }
+      if (/dep|ngau|xin/.test(trait)) {
+        return `Về **${subject}**, cảm nhận đẹp hay không còn tùy gu và khoảnh khắc trải nghiệm của từng người, nhưng sự chỉn chu và năng lượng tích cực luôn dễ ghi điểm.`;
+      }
+      return `Với câu hỏi về **${subject}**, mỗi người sẽ có một trải nghiệm khác nhau. Bạn đang muốn nói thêm về khía cạnh nào của **${subject}** nhỉ?`;
+    }
+
+    // 2. Câu hỏi "nên ... không?"
+    if (/\bnen\b/.test(nq) && /\bkhong\b/.test(nq)) {
+      const topic = raw.replace(/[?!.]+$/g, "").trim();
+      return `Với câu hỏi *"${topic}"*, bạn nên cân nhắc 3 yếu tố chính: **mục tiêu hiện tại**, **thời gian/nguồn lực** và **mức độ phù hợp với bản thân**. Nếu việc đó mang lại lợi ích rõ ràng và không gây quá tải thì rất đáng thử!`;
+    }
+
+    // 3. Câu hỏi "tại sao / vì sao / sao..."
+    if (/^(tai sao|vi sao|sao)\b/.test(nq)) {
+      const topic = raw.replace(/^(tại sao|vì sao|sao)\s+/i, "").replace(/[?!.]+$/g, "").trim();
+      return `Vấn đề **${topic || "này"}** có thể bắt nguồn từ nhiều nguyên nhân khác nhau tùy vào hoàn cảnh cụ thể. Bạn nói rõ thêm ngữ cảnh bạn đang gặp để mình gợi ý góc nhìn sát hơn nhé!`;
+    }
+
+    // 4. Câu hỏi "làm sao / làm thế nào / cách..."
+    if (/^(lam sao|lam the nao|cach)\b/.test(nq)) {
+      const action = raw.replace(/^(làm sao|làm thế nào|cách)\s+/i, "").replace(/[?!.]+$/g, "").trim();
+      return `Để **${action || "thực hiện điều này"}**, bạn nên bắt đầu từ bước nhỏ dễ làm nhất, làm tới đâu kiểm tra tới đó và điều chỉnh theo thực tế. Nếu liên quan tới thao tác trên **HPUni**, hãy nêu tên chức năng để mình hướng dẫn chi tiết.`;
+    }
+
+    // 5. Câu hỏi "khi nào / bao giờ / mấy giờ..."
+    if (/\b(khi nao|bao gio|may gio|hom nay)\b/.test(nq)) {
+      const nowStr = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+      return `Thời điểm hiện tại trên hệ thống là **${nowStr}**. Nếu bạn đang hỏi mốc thời gian của một **sự kiện cụ thể**, hãy gõ tên sự kiện để mình tra cứu chính xác lịch diễn ra nhé!`;
+    }
+
+    // 6. Câu hỏi "ai là..." / "là gì..." / kiến thức chung
+    if (/\b(ai la|la gi|la ai|nghia la)\b/.test(nq)) {
+      const term = raw.replace(/\b(là gì|ai là|là ai|nghĩa là)\b/gi, "").replace(/[?!.]+$/g, "").trim();
+      return `Khái niệm/chủ đề **${term || raw}** có thể hiểu theo nhiều góc độ tùy lĩnh vực. Nếu bạn muốn tìm hiểu theo góc độ **học tập, công nghệ hoặc sự kiện sinh viên HPUni**, mình có thể giải thích tiếp theo hướng đó!`;
+    }
+
+    // 7. Đối đáp tự nhiên đa dạng cho mọi câu hỏi ngẫu nhiên khác
+    const replies = [
+      `Một câu hỏi khá mở đấy! Với *"${raw}"*, mỗi ngữ cảnh sẽ có một cách tiếp cận riêng — bạn đang tò mò theo hướng nào nhất để mình cùng trao đổi?`,
+      `Nghe thú vị phết! Dù câu hỏi này không nằm trong danh mục cố định của hệ thống, mình vẫn sẵn sàng trò chuyện cùng bạn hoặc hỗ trợ ngay khi bạn cần tra cứu **sự kiện, vé QR, điểm rèn luyện, giấy chứng nhận** trên HPUni.`,
+      `Câu hỏi này gợi mở nhiều ý hay! Bạn có thể bổ sung thêm bối cảnh hoặc đặt tiếp câu hỏi khác bất cứ lúc nào nhé.`
+    ];
+
+    let hash = 0;
+    for (let i = 0; i < nq.length; i++) {
+      hash = (hash * 31 + nq.charCodeAt(i)) >>> 0;
+    }
+    return replies[hash % replies.length];
+  }
+
+  function buildLocalSmartReply(userText) {
+    const raw = String(userText || "").trim();
+    const nq = normalizeVn(raw);
+
+    if (!raw) {
+      return "Bạn hãy nhập câu hỏi bất kỳ — từ **sự kiện, điểm rèn luyện, đăng ký/vé QR** cho tới **câu hỏi ngẫu nhiên** nào cũng được nhé!";
+    }
+
+    // Tính toán nhanh (hỗ trợ cả "1+1=" hoặc "1+1")
+    const mathAns = tryEvaluateMath(raw);
+    if (mathAns) return mathAns;
+
+    // Chào hỏi / cảm ơn
+    if (/^(hi|hello|chao|xin chao|alo|hey)\b/i.test(nq)) {
+      return "Chào bạn! Mình là **Trợ lý HPUni**. Bạn có thể hỏi về sự kiện, điểm rèn luyện/CTXH, đăng ký – vé QR, giấy chứng nhận hoặc trò chuyện bất kỳ câu hỏi ngẫu nhiên nào bạn muốn.";
+    }
+    if (/(cam on|thank|camon)/i.test(nq)) {
+      return "Rất vui được trò chuyện và hỗ trợ bạn! Cần hỏi thêm gì cứ nhắn cho mình nhé.";
+    }
+
+    // Câu hỏi đời sống thường gặp: nóng / lạnh
+    if (/\bnong\b/.test(nq) && /(lam sao|sao|qua|oi|buc)/.test(nq)) {
+      return "Trời nóng thì bạn nhớ **uống đủ nước mát**, bật quạt/điều hòa hoặc tìm chỗ thoáng mát, mặc đồ thoáng nhẹ và tránh đứng nắng lâu nhé!";
+    }
+    if (/\blanh\b/.test(nq) && /(lam sao|sao|qua|ret|run)/.test(nq)) {
+      return "Trời lạnh thì bạn nhớ **giữ ấm cổ, ngực và bàn chân**, mặc thêm áo khoác/áo len và uống nước ấm để giữ nhiệt cho cơ thể nhé!";
+    }
+
+    // Câu hỏi về Trường Đại học Hải Phòng
+    if (
+      /(truong dai hoc hai phong|dai hoc hai phong|hpu)/.test(nq) &&
+      /(dep|khuon vien|canh|co so vat chat|hoc phi|ki tuc xa|tot khong|vui khong)/.test(nq)
+    ) {
+      return "Khuôn viên **Trường Đại học Hải Phòng** có cây xanh, giảng đường, thư viện và không gian sinh hoạt phục vụ sinh viên; đẹp hay không tùy cảm nhận từng người, nhất là vào những ngày nắng đẹp hoặc dịp có nhiều chương trình, sự kiện sôi nổi trong trường.";
     }
 
     const events = getEventsList();
+    const stu = getStudentSummary();
 
-    // 1. Hỏi về quy chế điểm rèn luyện / ĐRL / CTXH
-    if (/điểm rèn luyện|đrl|ctxh|quy chế|cộng điểm|xếp loại/i.test(q)) {
+    if (/(ve cua toi|da dang ky|lich su dang ky|chung nhan cua toi|tai khoan cua toi)/.test(nq)) {
+      if (!stu.acc) {
+        return "Hiện chưa xác định được tài khoản đang đăng nhập. Bạn hãy đăng nhập bằng tài khoản **Sinh viên** để xem danh sách vé và chứng nhận của mình.";
+      }
+      const checkedCount = stu.regs.filter((r) => r.checkedIn || r.checkOutAt).length;
       return [
-        "**Quy chế & lưu ý Điểm rèn luyện (ĐRL) tại HPUni:**",
-        "• Điểm rèn luyện đánh giá theo thang 100 điểm (Xuất sắc: 90–100, Tốt: 80–89, Khá: 65–79, Trung bình: 50–64).",
-        "• Tham gia & hoàn thành sự kiện/hoạt động đoàn hội sẽ được cộng điểm theo mức phân loại của từng chương trình/đơn vị tổ chức.",
-        "• **Điều kiện ghi nhận:** Sinh viên cần đăng ký đúng thông tin và **check-in/điểm danh** (hoặc xác nhận hoàn thành) theo yêu cầu của Ban tổ chức.",
-        "• Bạn có thể xem phần tổng hợp điểm/hoạt động trong hệ thống hoặc đối chiếu với cố vấn học tập / đơn vị tổ chức khi có sai lệch."
+        `Thông tin hiện tại của tài khoản **${stu.acc}**:`,
+        `• Đã đăng ký: **${stu.regs.length}** sự kiện (đã điểm danh/hoàn thành: **${checkedCount}**).`,
+        `• Giấy chứng nhận đã cấp: **${stu.certs.length}** chứng nhận.`
       ].join("\n");
     }
 
-    // 2. Hỏi về hướng dẫn đăng ký / điểm danh QR / hủy đăng ký
-    if (/đăng ký|hướng dẫn|qr|điểm danh|check-?in|hủy|vé|mã/i.test(q)) {
-      if (/qr|điểm danh|check-?in/i.test(q)) {
+    if (/(giay chung nhan|chung nhan|ma xac thuc|hpu gcn|in pdf|luu pdf)/.test(nq)) {
+      return [
+        "**Thông tin về Giấy chứng nhận điện tử HPUni:**",
+        "• Hệ thống tự động cấp giấy chứng nhận sau khi sinh viên hoàn thành điểm danh sự kiện.",
+        "• Mỗi giấy chứng nhận có **mã xác thực tra cứu** riêng (`HPU-GCN-...`), mã QR kiểm tra và nút **In / Lưu PDF**."
+      ].join("\n");
+    }
+
+    if (/(diem ren luyen|drl|ctxh|cong tac xa hoi|quy che|cong diem|xep loai|gio ctxh)/.test(nq)) {
+      return [
+        "**Quy chế & lưu ý Điểm rèn luyện (ĐRL) / CTXH tại HPUni:**",
+        "• Điểm rèn luyện đánh giá theo thang 100 điểm (Xuất sắc: 90–100, Tốt: 80–89, Khá: 65–79, Trung bình: 50–64).",
+        "• Hoàn thành sự kiện/hoạt động hợp lệ được cộng ĐRL và/hoặc giờ CTXH theo phân loại chương trình, điều kiện là đăng ký hợp lệ và **điểm danh/check-in** thành công."
+      ].join("\n");
+    }
+
+    if (/(qr|diem danh|check in|checkin|quet ma|quet qr)/.test(nq)) {
+      return [
+        "**Hướng dẫn điểm danh QR:**",
+        "1. Mở tab **Vé của tôi & QR** trên giao diện Sinh viên để lấy mã QR riêng của sự kiện.",
+        "2. Đưa mã QR cho Ban tổ chức quét hoặc xác nhận mã vé tại địa điểm tổ chức.",
+        "3. Hệ thống kiểm tra đúng sự kiện và chống quét trùng, sau đó cập nhật trạng thái tham dự."
+      ].join("\n");
+    }
+
+    if (/(dang ky|huong dan|huy ve|huy dang ky|danh sach cho|het cho|so cho|con cho)/.test(nq)) {
+      return [
+        "**Hướng dẫn đăng ký, danh sách chờ & hủy đăng ký:**",
+        "1. Tìm sự kiện mong muốn trong danh sách hoặc **Gợi ý cho bạn**, sau đó bấm **Đăng ký** (nếu hết chỗ có thể vào danh sách chờ).",
+        "2. Nếu bận không tham gia được, bấm **Hủy** trên thẻ sự kiện hoặc hủy vé tại **Vé của tôi & QR** để nhường chỗ."
+      ].join("\n");
+    }
+
+    const hasEventIntent =
+      /(su kien|lich|hoi thao|workshop|cuoc thi|chuong trinh|khi nao|o dau|sap toi|moi|dia diem|hoi truong|nha da nang|san)/.test(
+        nq
+      );
+
+    if (events.length) {
+      const scored = events
+        .map((ev) => ({ ev, score: scoreEventMatch(ev, nq) }))
+        .filter((item) => item.score > 0)
+        .sort((a, b) => b.score - a.score);
+
+      if (scored.length > 0) {
+        const topList = scored.slice(0, 6).map((x) => x.ev);
         return [
-          "**Hướng dẫn điểm danh QR:**",
-          "1. Mở giao diện sinh viên / vé hoặc mục sự kiện đã đăng ký để lấy mã/QR của bạn.",
-          "2. Tại sự kiện, đưa mã QR cho Ban tổ chức quét (hoặc quét theo hướng dẫn tại quầy).",
-          "3. Sau khi quét thành công, trạng thái tham gia sẽ cập nhật để làm căn cứ xét điểm/chứng nhận."
+          `Mình tìm thấy **${scored.length}** sự kiện liên quan đến *"${raw}"* (hiển thị tối đa ${topList.length}):`,
+          ...topList.map(formatEventItem)
         ].join("\n");
       }
-      return [
-        "**Hướng dẫn đăng ký tham gia sự kiện HPUni:**",
-        "1. Vào giao diện **Sinh viên**, tìm sự kiện muốn tham gia trong danh sách hoặc mục **Gợi ý sự kiện**.",
-        "2. Kiểm tra thời gian, địa điểm và số lượng chỗ còn trống, sau đó bấm **Đăng ký**.",
-        "3. Theo dõi lại trong danh sách sự kiện đã đăng ký để lấy thông tin/mã tham dự và đi điểm danh đúng giờ."
-      ].join("\n");
-    }
 
-    // 3. Hỏi về sự kiện
-    if (/sự kiện|lịch|hội thảo|workshop|cuộc thi|chương trình|khi nào|ở đâu|sắp tới|mới/i.test(q)) {
-      if (!events.length) {
-        return "Hiện chưa có sự kiện nào trong dữ liệu hệ thống. Bạn có thể tạo sự kiện mới ở giao diện **Ban tổ chức** hoặc tải lại dữ liệu mẫu.";
+      if (hasEventIntent) {
+        const sample = events.slice(0, 6);
+        return [
+          `Hiện có **${events.length}** sự kiện trên hệ thống (hiển thị ${sample.length} sự kiện gần nhất):`,
+          ...sample.map(formatEventItem)
+        ].join("\n");
       }
-
-      const keywords = q
-        .replace(/(sự kiện|lịch|khi nào|ở đâu|sắp tới|mới|những|các|cho mình|hỏi về|của trường)/gi, " ")
-        .trim()
-        .split(/\s+/)
-        .filter((w) => w.length >= 2);
-
-      const matched = keywords.length
-        ? events.filter((ev) => {
-            const hay = `${ev?.title || ""} ${ev?.category || ""} ${ev?.location || ""} ${
-              ev?.date || ""
-            } ${ev?.description || ""}`.toLowerCase();
-            return keywords.some((kw) => hay.includes(kw));
-          })
-        : events;
-
-      const listToShow = (matched.length ? matched : events).slice(0, 6);
-      const header = matched.length
-        ? `Tìm thấy **${matched.length}** sự kiện phù hợp (hiển thị tối đa ${listToShow.length}):`
-        : `Hiện có **${events.length}** sự kiện trên hệ thống (hiển thị ${listToShow.length} sự kiện gần nhất):`;
-
-      return [header, ...listToShow.map(formatEventItem)].join("\n");
     }
 
-    // Fallback thân thiện
-    return [
-      "Mình chưa khớp chính xác từ khóa câu hỏi của bạn. Bạn có thể hỏi về:",
-      "• **Sự kiện:** *\"Có sự kiện nào sắp tới?\"*, *\"Hội thảo khi nào diễn ra?\"*",
-      "• **Điểm rèn luyện:** *\"Quy chế điểm rèn luyện tính thế nào?\"*",
-      "• **Đăng ký:** *\"Hướng dẫn đăng ký sự kiện\"*, *\"Cách điểm danh QR\"*"
-    ].join("\n");
+    return buildRandomConversationalReply(raw, nq);
+  }
+
+  async function buildBotReply(userText) {
+    const clean = String(userText || "").trim();
+    if (!clean) {
+      return "Bạn hãy nhập câu hỏi về **sự kiện**, **điểm rèn luyện** hoặc **hướng dẫn đăng ký** nhé.";
+    }
+
+    if (AI_CHAT_ENDPOINT) {
+      try {
+        const res = await fetch(AI_CHAT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: clean,
+            events: getEventsList().slice(0, 20)
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const answer = data?.reply || data?.answer || data?.message;
+          if (answer && String(answer).trim()) {
+            return String(answer).trim();
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (GEMINI_API_KEY) {
+      try {
+        const eventContext = getEventsList()
+          .slice(0, 12)
+          .map((e) => `${e?.title || ""} (${e?.dateShort || e?.date || ""} - ${e?.location || ""})`)
+          .join("; ");
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            GEMINI_MODEL
+          )}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [
+                  {
+                    text: `Bạn là Trợ lý HPUni của hệ thống sự kiện sinh viên Trường Đại học Hải Phòng. Trả lời tiếng Việt tự nhiên, thân thiện, ngắn gọn, rõ ràng cho mọi câu hỏi (cả câu hỏi về sự kiện/ĐRL/đăng ký/QR lẫn câu hỏi ngẫu nhiên, đời sống, kiến thức). Dữ liệu sự kiện hiện tại: ${eventContext}`
+                  }
+                ]
+              },
+              contents: [{ role: "user", parts: [{ text: clean }] }]
+            })
+          }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text && String(text).trim()) {
+            return String(text).trim();
+          }
+        }
+      } catch (_) {}
+    }
+
+    return buildLocalSmartReply(clean);
   }
 
   function ensureChatbotCss() {
@@ -8375,14 +8972,14 @@ function renderAll() {
     appendMessage(
       msgBox,
       "bot",
-      "Xin chào! Mình có thể hỗ trợ bạn tra cứu **sự kiện**, giải đáp **quy chế điểm rèn luyện** và **hướng dẫn đăng ký / điểm danh QR**."
+      "Xin chào! Mình có thể hỗ trợ bạn tra cứu **sự kiện**, giải đáp **quy chế điểm rèn luyện** và **hướng dẫn đăng ký / điểm danh QR** — hoặc trả lời bất kỳ câu hỏi ngẫu nhiên nào bạn muốn."
     );
 
-    const sendQuestion = (text) => {
+    const sendQuestion = async (text) => {
       const clean = String(text || "").trim();
       if (!clean) return;
       appendMessage(msgBox, "user", clean);
-      const reply = buildBotReply(clean);
+      const reply = await buildBotReply(clean);
       setTimeout(() => appendMessage(msgBox, "bot", reply), 120);
     };
 
